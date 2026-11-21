@@ -21,7 +21,7 @@ let
       inputs.opencode.packages.${final.stdenv.hostPlatform.system}.opencode.override {
         node_modules = final.callPackage (inputs.opencode.outPath + "/nix/node_modules.nix") {
           rev = inputs.opencode.shortRev or "unknown";
-          hash = "sha256-BGIeB3pTxfR0DM5H/Bs0RXw4tO/Jdjum93tOAPcH91I=";
+          hash = "sha256-PUEK7gXK3A26kiAwrLF1mZ9dMqtzRF7e0pgSfhAuOU4=";
         };
       }
     );
