@@ -73,9 +73,18 @@
 
       extraConfig = {
         "60-airpods-fixes" = {
+          # Keep the headset microphone visible while output stays on A2DP;
+          # PipeWire switches to HFP only while the mic is actually in use.
           "wireplumber.settings" = {
+            "bluetooth.autoswitch-to-headset-profile" = true;
             "bluetooth.dummy-avrcp-player" = true;
-            "bluetooth.roles" = [ "a2dp_sink" ];
+          };
+          # Prefer mSBC for the HFP profile. LC3-A127 is unstable on the
+          # AirPods and CVSD is the worst quality, so mSBC (16 kHz) is the
+          # best working codec for the hands-free mode.
+          "monitor.bluez.properties" = {
+            "bluez5.enable-msbc" = true;
+            "bluez5.enable-lc3-a127" = false;
           };
         };
       };
