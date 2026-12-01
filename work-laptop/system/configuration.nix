@@ -143,8 +143,8 @@
     settings = {
       extra-platforms = config.boot.binfmt.emulatedSystems;
       substituters = lib.mkForce [
-        "https://cache.nixos.org"
-        "https://ncps.nas.firefly.red"
+        "https://cache.nixos.org?priority=30"
+        "https://ncps.nas.firefly.red?priority=50"
       ];
       trusted-public-keys = [
         "nas-server:CHFTyOLXZW0CjAs+4DnXPG3xYne4xhNCIxPRPZ8geG4="
