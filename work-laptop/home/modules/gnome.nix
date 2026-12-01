@@ -197,12 +197,18 @@
       battery-slot = mkInt32 1;
       position-in-panel = mkInt32 0;
       network-speed-format = mkInt32 1;
+      show-battery = true;
+      # GPU data comes from sysfs DRM (/sys/class/drm/card1/device/*), no nvidia-smi needed
+      show-gpu = true;
+      include-static-gpu-info = true;
       hot-sensors = [
         "_processor_usage_"
         "_memory_usage_"
         "__temperature_avg__"
         "__network-rx_max__"
         "__fan_avg__"
+        "_gpu#1_memory_used_"
+        "_gpu#1_usage_"
       ];
     };
 
