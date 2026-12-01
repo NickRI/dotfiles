@@ -1,6 +1,87 @@
 { pkgs, lib, ... }:
 
 let
+  # qwen3.8 run options. Change here, then `nixos-rebuild switch`.
+  #   kv      fp16 = faster sampled decode (A/B: 33.4 vs 28.4 tok/s), int8 = ~3 GB more headroom
+  #   vision  false frees ~1 GB and turns the picture reader off
+  #   context 131072 halves the KV (fp16: ~3.2 GB instead of 6.4)
+  qwen38 = {
+    context = 262144;
+    kv = "int8";
+    vision = true;
+    parameters = "125B";
+    active_parameters = "6B";
+    output = 65536;
+  };
+
+  # Values llama-swap exposes in /v1/models (kv/vision stay out of the API).
+  metadata = {
+    qwen38 = {
+      inherit (qwen38)
+        context
+        parameters
+        active_parameters
+        output
+        ;
+    };
+  };
+
+  dropArg =
+    flag: args:
+    let
+      go =
+        acc: rest:
+        if rest == [ ] then
+          acc
+        else if builtins.head rest == flag then
+          go acc (if builtins.length rest >= 2 then builtins.tail (builtins.tail rest) else [ ])
+        else
+          go (acc ++ [ (builtins.head rest) ]) (builtins.tail rest);
+    in
+    go [ ] args;
+
+  # The run config from shared/files/strata with the context, KV type and
+  # picture reader chosen above.
+  runConfig =
+    {
+      context,
+      kv,
+      vision,
+      file,
+    }:
+    let
+      cfg = builtins.fromJSON (builtins.readFile file);
+      args =
+        (dropArg "--kv" cfg.args)
+        ++ [
+          "--kv"
+          kv
+        ]
+        ++ (if vision then [ "--vision" ] else [ ]);
+      visionSection = {
+        exe = "/var/lib/llama-swap/strata/engine/strata-vision-hip";
+        cpu_exe = "/var/lib/llama-swap/strata/engine/strata-vision";
+        mmproj = "/var/lib/llama-swap/strata-data/models/IQ2_XS/mmproj-Qwen3.8-Flash-Next-BF16.gguf";
+        model = "/var/lib/llama-swap/strata-data/models/IQ2_XS/Qwen3.8-Flash-Next-GSQ-RCO-IQ2_XS-00001-of-00002.gguf";
+        gpu = true;
+        max_tokens = 1024;
+      };
+    in
+    cfg
+    // {
+      inherit args;
+      user_args = [
+        "--max-context"
+        (toString context)
+      ];
+    }
+    // (if vision then { vision = visionSection; } else { });
+
+  # The shell command llama-swap runs for every model.
+  serve =
+    config:
+    "cd /var/lib/llama-swap/strata && exec ./result/bin/strata-serve --engine strata --config ${config} --port \${PORT}";
+
   # Native OpenCode V2 provider config. Only local models are configured:
   # OpenCode discovers the Ollama models on its own.
   providers = {
@@ -16,15 +97,15 @@ let
       models = {
         "Qwen3.8-Flash-Next" = {
           modelID = "qwen3.8-flash-next-iq2_xs";
-          name = "Qwen3.8 Flash Next";
+          name = "Qwen3.8 Flash Next ${metadata.qwen38.parameters} / ${metadata.qwen38.active_parameters} active";
           capabilities = {
             tools = true;
             input = [ "text" ];
             output = [ "text" ];
           };
           limit = {
-            context = 262144;
-            output = 65536;
+            context = metadata.qwen38.context;
+            output = metadata.qwen38.output;
           };
           settings.reasoningEffort = "medium";
           variants = [
@@ -225,15 +306,30 @@ in
     extraGroups = [
       "render"
       "video"
+      "users"
     ];
   };
 
   users.groups.llama-swap = { };
 
+  # Run configs live in the dotfiles repo; /etc/strata is the deployed copy
+  # and the paths the strata dir and llama-swap use are symlinks to it.
+  environment.etc = {
+    "strata/strata-iq2_xs.json".source = pkgs.writeText "strata-iq2_xs.json" (
+      builtins.toJSON (runConfig {
+        inherit (qwen38) context kv vision;
+        file = ../../../shared/files/strata/strata-iq2_xs.json;
+      })
+    );
+  };
+
   systemd.tmpfiles.rules = [
     "d /var/lib/llama-swap 0755 llama-swap llama-swap -"
     "d /var/cache/llama-swap 0755 llama-swap llama-swap -"
     "d /var/cache/llama-cpp 0755 llama-swap llama-swap -"
+    # Manual test runs (as nikolai) must not leave logs the service cannot append to.
+    "f /var/lib/llama-swap/strata/strata-iq2_xs.log 0664 llama-swap users -"
+    "L+ /var/lib/llama-swap/strata/strata-iq2_xs.json - - - - /etc/strata/strata-iq2_xs.json"
   ];
 
   services = {
@@ -243,9 +339,14 @@ in
         healthCheckTimeout = 300;
         models = {
           "qwen3.8-flash-next-iq2_xs" = {
-            cmd = "${pkgs.bash}/bin/sh -c 'cd /var/lib/llama-swap/strata && exec ./result/bin/strata-serve --engine strata --config strata-iq2_xs.json --port \${PORT}'";
+            cmd = "${pkgs.bash}/bin/sh -c '${serve "strata-iq2_xs.json"}'";
             checkEndpoint = "/health";
             ttl = 600;
+            name = "Qwen3.8-Flash-Next IQ2_XS (${metadata.qwen38.parameters}, ${metadata.qwen38.active_parameters} active)";
+            description = "125B total parameters, ~6B active per token, plus a 51B n-gram embedding table; ${
+              toString (metadata.qwen38.context / 1024)
+            }K context, full expert cache (33 GiB)";
+            metadata = metadata.qwen38;
           };
         };
       };
