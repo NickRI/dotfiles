@@ -14,10 +14,34 @@ let
     output = 65536;
   };
 
+  # qwen3.6 MTP run options. Native 262K context per HF docs, 128K is the
+  # recommended minimum for thinking. llama.cpp reads max_seq_len from GGUF
+  # so this matches the runtime flag.
+  qwen36 = {
+    context = 131072;
+    parameters = "35B";
+    active_parameters = "3B";
+    output = 4096;
+  };
+
+  # Vulkan build for the llama.cpp models served by llama-swap.
+  llamaVulkan = pkgs.llama-cpp.override {
+    rocmSupport = false;
+    vulkanSupport = true;
+  };
+
   # Values llama-swap exposes in /v1/models (kv/vision stay out of the API).
   metadata = {
     qwen38 = {
       inherit (qwen38)
+        context
+        parameters
+        active_parameters
+        output
+        ;
+    };
+    qwen36 = {
+      inherit (qwen36)
         context
         parameters
         active_parameters
@@ -97,7 +121,7 @@ let
       models = {
         "Qwen3.8-Flash-Next" = {
           modelID = "qwen3.8-flash-next-iq2_xs";
-          name = "Qwen3.8 Flash Next ${metadata.qwen38.parameters} / ${metadata.qwen38.active_parameters} active";
+          name = "Qwen3.8 Flash Next ${metadata.qwen38.parameters} / ${metadata.qwen38.active_parameters}";
           capabilities = {
             tools = true;
             input = [ "text" ];
@@ -106,6 +130,38 @@ let
           limit = {
             context = metadata.qwen38.context;
             output = metadata.qwen38.output;
+          };
+          settings.reasoningEffort = "medium";
+          variants = [
+            {
+              id = "low";
+              settings.reasoningEffort = "low";
+            }
+            {
+              id = "medium";
+              settings.reasoningEffort = "medium";
+            }
+            {
+              id = "high";
+              settings.reasoningEffort = "high";
+            }
+            {
+              id = "xhigh";
+              settings.reasoningEffort = "xhigh";
+            }
+          ];
+        };
+        "Qwen3.6-MTP" = {
+          modelID = "qwen3.6-35b-a3b-ud-q2-k-xl-mtp";
+          name = "Qwen3.6 MTP ${metadata.qwen36.parameters} / ${metadata.qwen36.active_parameters}";
+          capabilities = {
+            tools = true;
+            input = [ "text" ];
+            output = [ "text" ];
+          };
+          limit = {
+            context = metadata.qwen36.context;
+            output = metadata.qwen36.output;
           };
           settings.reasoningEffort = "medium";
           variants = [
@@ -325,6 +381,7 @@ in
 
   systemd.tmpfiles.rules = [
     "d /var/lib/llama-swap 0755 llama-swap llama-swap -"
+    "d /var/lib/llama-swap/models 0755 llama-swap llama-swap -"
     "d /var/cache/llama-swap 0755 llama-swap llama-swap -"
     "d /var/cache/llama-cpp 0755 llama-swap llama-swap -"
     # Manual test runs (as nikolai) must not leave logs the service cannot append to.
@@ -337,6 +394,15 @@ in
       enable = true;
       settings = {
         healthCheckTimeout = 300;
+        # Both models want most of the 48 GB, so they are alternatives:
+        # requesting one evicts the other instead of trying to co-reside.
+        matrix = {
+          vars = {
+            q38 = "qwen3.8-flash-next-iq2_xs";
+            q36 = "qwen3.6-35b-a3b-ud-q2-k-xl-mtp";
+          };
+          sets.qwen = "q38 | q36";
+        };
         models = {
           "qwen3.8-flash-next-iq2_xs" = {
             cmd = "${pkgs.bash}/bin/sh -c '${serve "strata-iq2_xs.json"}'";
@@ -347,6 +413,17 @@ in
               toString (metadata.qwen38.context / 1024)
             }K context, full expert cache (33 GiB)";
             metadata = metadata.qwen38;
+          };
+          "qwen3.6-35b-a3b-ud-q2-k-xl-mtp" = {
+            # The file lives in /var/lib/llama-swap/models: llama-swap cannot
+            # read /home/nikolai (0700). Put new models there.
+            cmd = "${pkgs.bash}/bin/sh -c 'exec ${llamaVulkan}/bin/llama-server -m /var/lib/llama-swap/models/Qwen3.6-35B-A3B-UD-Q2_K_XL-MTP.gguf --host 127.0.0.1 --port \${PORT} -ngl 99 --no-mmap -c ${toString metadata.qwen36.context} -fa on --jinja --reasoning-budget 512 --parallel 1 --offline --fit off --spec-type draft-mtp --spec-draft-n-max 2'";
+            checkEndpoint = "/health";
+            proxy = "http://127.0.0.1:\${PORT}";
+            ttl = 600;
+            name = "Qwen3.6-35B-A3B UD-Q2_K_XL MTP";
+            description = "${metadata.qwen36.parameters} total, ~${metadata.qwen36.active_parameters} active, UD-Q2_K_XL, MTP speculative decoding (draft 2), Vulkan";
+            metadata = metadata.qwen36;
           };
         };
       };
