@@ -1,0 +1,70 @@
+{
+  "tasks": [
+    {
+      "args": [
+        "-lc",
+        "if [ -f Cargo.toml ]; then\n  cargo build\nelif [ -f go.mod ]; then\n  go build ./...\nelse\n  echo \"No Cargo.toml or go.mod in workspace\" >&2\n  exit 1\nfi\n"
+      ],
+      "command": "bash",
+      "group": {
+        "isDefault": true,
+        "kind": "build"
+      },
+      "label": "Build",
+      "presentation": {
+        "panel": "dedicated",
+        "reveal": "always"
+      },
+      "problemMatcher": [],
+      "type": "shell"
+    },
+    {
+      "args": [
+        "-lc",
+        "if [ -f Cargo.toml ]; then\n  cargo run\nelif [ -f go.mod ]; then\n  go run .\nelse\n  echo \"No Cargo.toml or go.mod in workspace\" >&2\n  exit 1\nfi\n"
+      ],
+      "command": "bash",
+      "group": "build",
+      "label": "Run",
+      "presentation": {
+        "panel": "dedicated",
+        "reveal": "always"
+      },
+      "problemMatcher": [],
+      "type": "shell"
+    },
+    {
+      "args": [
+        "-lc",
+        "if [ -f Cargo.toml ]; then\n  cargo test\nelif [ -f go.mod ]; then\n  go test ./...\nelse\n  echo \"No Cargo.toml or go.mod in workspace\" >&2\n  exit 1\nfi\n"
+      ],
+      "command": "bash",
+      "group": {
+        "isDefault": true,
+        "kind": "test"
+      },
+      "label": "Test",
+      "presentation": {
+        "panel": "dedicated",
+        "reveal": "always"
+      },
+      "problemMatcher": [],
+      "type": "shell"
+    },
+    {
+      "args": [
+        "-lc",
+        "if [ -f Cargo.toml ]; then\n  cargo clippy --all-targets --all-features -- -D warnings\nelif [ -f go.mod ]; then\n  go vet ./...\nelse\n  echo \"No Cargo.toml or go.mod in workspace\" >&2\n  exit 1\nfi\n"
+      ],
+      "command": "bash",
+      "label": "Check",
+      "presentation": {
+        "panel": "dedicated",
+        "reveal": "always"
+      },
+      "problemMatcher": [],
+      "type": "shell"
+    }
+  ],
+  "version": "2.0.0"
+}

@@ -1,0 +1,27 @@
+[
+  {
+    "command": "workbench.action.showCommands",
+    "key": "shift shift"
+  },
+  {
+    "command": "code-runner.run",
+    "key": "shift+f10",
+    "when": "editorTextFocus"
+  },
+  {
+    "command": "workbench.action.tasks.runTask",
+    "key": "alt+shift+f10"
+  },
+  {
+    "command": "workbench.action.debug.start",
+    "key": "shift+f9"
+  },
+  {
+    "command": "workbench.action.debug.selectandstart",
+    "key": "alt+shift+f9"
+  },
+  {
+    "command": "workbench.action.tasks.build",
+    "key": "ctrl+f9"
+  }
+]

@@ -15,6 +15,7 @@
     ./flatpak.nix
     ./golang.nix
     ./rust.nix
+    ./vscodium.nix
     ./vpn.nix
     ./email.nix
     ./sync.nix
