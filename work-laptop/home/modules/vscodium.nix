@@ -51,7 +51,6 @@ in
           # General tooling
           vscodeExtensions.formulahendry.code-runner
           vscodeExtensions.editorconfig.editorconfig
-          vscodeExtensions.eamodio.gitlens
           vscodeExtensions.usernamehw.errorlens
           vscodeExtensions.pkief.material-icon-theme
           vscodeExtensions.ms-azuretools.vscode-docker
