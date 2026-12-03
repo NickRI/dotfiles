@@ -309,7 +309,7 @@
       "name" = "Редакторы";
       "apps" = [
         "org.gnome.TextEditor.desktop"
-        "obsidian.desktop"
+        "md.obsidian.Obsidian.desktop"
         "com.boxy_svg.BoxySVG.desktop"
         "com.github.PintaProject.Pinta.desktop"
         "org.inkscape.Inkscape.desktop"
