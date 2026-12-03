@@ -15,6 +15,7 @@ permissions:
   - { action: "shell", resource: "grep *", effect: "allow" }
   - { action: "subagent", resource: "*", effect: "deny" }
   - { action: "external_directory", resource: "*", effect: "ask" }
+  - { action: "external_directory", resource: "/tmp/*", effect: "allow" }
   - { action: "webfetch", resource: "*", effect: "ask" }
   - { action: "websearch", resource: "*", effect: "ask" }
   - { action: "skill", resource: "*", effect: "ask" }
