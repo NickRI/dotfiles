@@ -1,7 +1,7 @@
 ---
 description: Performs code review, spec review, test review, and security review without making changes.
 mode: subagent
-model: llama-swap/Qwen3.8-Flash-Next#medium
+model: opencode-go/deepseek-v4.1-flash#high
 permissions:
   - { action: "read", resource: "*", effect: "allow" }
   - { action: "glob", resource: "*", effect: "allow" }

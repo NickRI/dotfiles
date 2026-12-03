@@ -1,7 +1,7 @@
 ---
 description: Implements exactly one scoped coding task or fix round using test-driven development.
 mode: subagent
-model: llama-swap/Qwen3.8-Coder-Flash-Next#medium
+model: opencode-go/deepseek-v4.1-flash#high
 permissions:
   - { action: "read", resource: "*", effect: "allow" }
   - { action: "glob", resource: "*", effect: "allow" }

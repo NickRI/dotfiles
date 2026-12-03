@@ -1,7 +1,7 @@
 ---
 description: Writes implementation plans, technical specs, architecture notes, acceptance criteria, and detailed task breakdowns.
 mode: subagent
-model: llama-swap/Qwen3.8-Coder-Flash-Next#high
+model: opencode-go/deepseek-v4.1-flash#high
 permissions:
   - { action: "read", resource: "*", effect: "allow" }
   - { action: "glob", resource: "*", effect: "allow" }
