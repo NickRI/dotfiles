@@ -45,6 +45,7 @@
         "org.telegram.desktop.desktop"
         "slack.desktop"
         "thunderbird.desktop"
+        "codium.desktop"
         "goland.desktop"
         "datagrip.desktop"
         "com.getpostman.Postman.desktop"
