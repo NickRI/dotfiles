@@ -34,6 +34,7 @@ in
       go-task
       gogup
       gopls
+      delve
     ];
 
     programs.chromium = lib.mkIf (config.programs.chromium.enable) {
