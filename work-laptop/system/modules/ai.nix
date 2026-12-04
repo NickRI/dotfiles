@@ -516,7 +516,7 @@ in
             proxy = "http://127.0.0.1:\${PORT}";
             ttl = 600;
             name = "Qwen4-35B-A3B UD-Q2_K_XL MTP";
-            description = "${metadata.qwen4.parameters} total, ~${metadata.qwen4.active_parameters} active, UD-Q2_K_XL, 1M-context architecture, MTP speculative decoding (draft 1), Vulkan";
+            description = "${metadata.qwen4.parameters} total, ~${metadata.qwen4.active_parameters} active, UD-Q2_K_XL, 64K context, MTP speculative decoding (draft 1), Vulkan";
             metadata = metadata.qwen4;
           };
         };
