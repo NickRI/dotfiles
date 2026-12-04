@@ -24,10 +24,41 @@ let
     output = 4096;
   };
 
-  # Vulkan build for the llama.cpp models served by llama-swap.
-  llamaVulkan = pkgs.llama-cpp.override {
-    rocmSupport = false;
-    vulkanSupport = true;
+  # Vulkan build for the llama.cpp models served by llama-swap. Nixpkgs
+  # ships 1.1.0 (`pkgs.unstable.llama-cpp-vulkan`), which predates Qwen4
+  # support; v1.1.1 is the first release with it. Use upstream's published
+  # Vulkan binary instead of compiling that revision from source.
+  llamaVulkan = pkgs.stdenv.mkDerivation {
+    pname = "llama-cpp";
+    version = "1.1.1-b12994";
+    src = pkgs.fetchurl {
+      url = "https://github.com/ggml-org/llama.cpp/releases/download/b12994/llama-b12994-bin-ubuntu-vulkan-x64.tar.gz";
+      hash = "sha256-FHsOpCg711obzioJ+6DYZoUndlgSQmvv3wrKgO/MQsI=";
+    };
+    sourceRoot = "llama-b12994";
+    nativeBuildInputs = [
+      pkgs.autoPatchelfHook
+      pkgs.makeWrapper
+    ];
+    buildInputs = [
+      pkgs.stdenv.cc.cc.lib
+      pkgs.openssl
+      pkgs.vulkan-loader
+      pkgs.zlib
+    ];
+    installPhase = ''
+      mkdir -p $out/lib/llama-cpp $out/bin
+      cp -a . $out/lib/llama-cpp/
+      makeWrapper $out/lib/llama-cpp/llama-server $out/bin/llama-server \
+        --prefix LD_LIBRARY_PATH : "$out/lib/llama-cpp:${
+          pkgs.lib.makeLibraryPath [
+            pkgs.stdenv.cc.cc.lib
+            pkgs.openssl
+            pkgs.vulkan-loader
+            pkgs.zlib
+          ]
+        }"
+    '';
   };
 
   # Values llama-swap exposes in /v1/models (kv/vision stay out of the API).
@@ -416,7 +447,10 @@ in
           "qwen3.6-35b-a3b-ud-q2-k-xl-mtp" = {
             # The file lives in /var/lib/llama-swap/models: llama-swap cannot
             # read /home/nikolai (0700). Put new models there.
-            cmd = "${pkgs.bash}/bin/sh -c 'exec ${llamaVulkan}/bin/llama-server -m /var/lib/llama-swap/models/Qwen3.6-35B-A3B-UD-Q2_K_XL-MTP.gguf --host 127.0.0.1 --port \${PORT} -ngl 99 --no-mmap -c ${toString metadata.qwen36.context} -fa on --jinja --reasoning-budget 512 --parallel 1 --offline --fit off --spec-type draft-mtp --spec-draft-n-max 2'";
+            # mmap avoids a full host-RAM copy and `-ngl all` keeps every
+            # layer plus the KV cache in VRAM (llama.cpp 1.x replaced the old
+            # `--no-mmap` with `--load-mode`).
+            cmd = "${pkgs.bash}/bin/sh -c 'exec ${llamaVulkan}/bin/llama-server -m /var/lib/llama-swap/models/Qwen3.6-35B-A3B-UD-Q2_K_XL-MTP.gguf --host 127.0.0.1 --port \${PORT} -ngl all --load-mode mmap -c ${toString metadata.qwen36.context} -fa on --jinja --reasoning-budget 512 --parallel 1 --offline --fit off --spec-type draft-mtp --spec-draft-n-max 2 -ngld all'";
             checkEndpoint = "/health";
             proxy = "http://127.0.0.1:\${PORT}";
             ttl = 600;
