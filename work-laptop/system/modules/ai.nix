@@ -24,6 +24,15 @@ let
     output = 4096;
   };
 
+  # qwen4 run options. The architecture supports 1M context; 256K keeps the
+  # KV small and matches the long agent sessions this model targets.
+  qwen4 = {
+    context = 262144;
+    parameters = "35B";
+    active_parameters = "3B";
+    output = 65536;
+  };
+
   # Vulkan build for the llama.cpp models served by llama-swap. Nixpkgs
   # ships 1.1.0 (`pkgs.unstable.llama-cpp-vulkan`), which predates Qwen4
   # support; v1.1.1 is the first release with it. Use upstream's published
@@ -73,6 +82,14 @@ let
     };
     qwen36 = {
       inherit (qwen36)
+        context
+        parameters
+        active_parameters
+        output
+        ;
+    };
+    qwen4 = {
+      inherit (qwen4)
         context
         parameters
         active_parameters
@@ -203,6 +220,35 @@ let
             {
               id = "medium";
               settings.reasoningEffort = "medium";
+            }
+            {
+              id = "high";
+              settings.reasoningEffort = "high";
+            }
+            {
+              id = "xhigh";
+              settings.reasoningEffort = "xhigh";
+            }
+          ];
+        };
+        "Qwen4-35B-A3B" = {
+          modelID = "qwen4-35b-a3b-ud-q2-k-xl";
+          name = "Qwen4-35B-A3B ${metadata.qwen4.parameters} / ${metadata.qwen4.active_parameters}";
+          capabilities = {
+            tools = true;
+            input = [ "text" ];
+            output = [ "text" ];
+          };
+          limit = {
+            context = metadata.qwen4.context;
+            output = metadata.qwen4.output;
+          };
+          # Qwen4 supports xhigh/high/low/off; there is no medium level.
+          settings.reasoningEffort = "high";
+          variants = [
+            {
+              id = "low";
+              settings.reasoningEffort = "low";
             }
             {
               id = "high";
@@ -424,14 +470,15 @@ in
       enable = true;
       settings = {
         healthCheckTimeout = 300;
-        # Both models want most of the 48 GB, so they are alternatives:
-        # requesting one evicts the other instead of trying to co-reside.
+        # All three models want most of the 48 GB, so they are alternatives:
+        # requesting one evicts the others instead of trying to co-reside.
         matrix = {
           vars = {
             q38 = "qwen3.8-flash-next-iq2_xs";
             q36 = "qwen3.6-35b-a3b-ud-q2-k-xl-mtp";
+            q4 = "qwen4-35b-a3b-ud-q2-k-xl";
           };
-          sets.qwen = "q38 | q36";
+          sets.qwen = "q38 | q36 | q4";
         };
         models = {
           "qwen3.8-flash-next-iq2_xs" = {
@@ -457,6 +504,18 @@ in
             name = "Qwen3.6-35B-A3B UD-Q2_K_XL MTP";
             description = "${metadata.qwen36.parameters} total, ~${metadata.qwen36.active_parameters} active, UD-Q2_K_XL, MTP speculative decoding (draft 2), Vulkan";
             metadata = metadata.qwen36;
+          };
+          "qwen4-35b-a3b-ud-q2-k-xl" = {
+            # Download into /var/lib/llama-swap/models/qwen4: llama-swap
+            # cannot read /home/nikolai (0700). The engram table stays out of
+            # VRAM, so mmap is required.
+            cmd = "${pkgs.bash}/bin/sh -c 'exec ${llamaVulkan}/bin/llama-server -m /var/lib/llama-swap/models/qwen4/UD-Q2_K_XL/Qwen4-35B-A3B-UD-Q2_K_XL-00001-of-00002.gguf --mmproj /var/lib/llama-swap/models/qwen4/mmproj-BF16.gguf --host 127.0.0.1 --port \${PORT} -ngl 99 -c ${toString metadata.qwen4.context} -fa on --jinja --parallel 1 --offline --fit off --load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU --spec-type draft-mtp --spec-draft-n-max 2'";
+            checkEndpoint = "/health";
+            proxy = "http://127.0.0.1:\${PORT}";
+            ttl = 600;
+            name = "Qwen4-35B-A3B UD-Q2_K_XL MTP";
+            description = "${metadata.qwen4.parameters} total, ~${metadata.qwen4.active_parameters} active, UD-Q2_K_XL, 1M-context architecture, MTP speculative decoding (draft 2), Vulkan";
+            metadata = metadata.qwen4;
           };
         };
       };
