@@ -226,8 +226,9 @@
       color-scheme = "prefer-dark";
       font-antialiasing = "rgba";
       font-hinting = "slight";
-      monospace-font-name = config.gtk.font.name + " 12"; # + toString(config.gtk.font.size); # It's convinient to use
-      document-font-name = config.gtk.font.name + " " + toString (config.gtk.font.size); # It's convinient to use
+      font-name = "${config.gtk.font.name} ${toString config.gtk.font.size}";
+      monospace-font-name = "Adwaita Mono 12";
+      document-font-name = config.gtk.font.name + " " + toString (config.gtk.font.size);
     };
 
     "org/gnome/desktop/wm/preferences" = {
@@ -558,7 +559,9 @@
     enable = true;
 
     font = {
-      name = "Inter Variable";
+      # 26.11's inter-nerdfont ships the patched font as "Inter Nerd Font"
+      # (the old "Inter Variable" family is gone), so keep the family in sync.
+      name = "Inter Nerd Font";
       size = 10;
       package = pkgs.inter-nerdfont;
     };
