@@ -335,7 +335,6 @@ in
 
     serviceConfig = {
       StateDirectory = null;
-      CacheDirectory = null;
       DynamicUser = lib.mkForce false;
       User = "llama-swap";
       Group = "llama-swap";
