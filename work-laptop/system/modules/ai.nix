@@ -191,12 +191,12 @@ let
     # V2 keeps the provider and model but not a variant in the root default.
     model = "llama-swap/Qwen3.8-Flash-Next";
 
-    # V2 allows access outside the project by default; keep the V1 behaviour.
+    # V2 allows access outside the project by default; keep that behaviour.
     permissions = [
       {
         action = "external_directory";
         resource = "*";
-        effect = "ask";
+        effect = "allow";
       }
     ];
 
