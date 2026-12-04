@@ -52,6 +52,9 @@
 
     postgresql = {
       dataDir = "/storage/postgresql";
+      # 26.11 dropped postgresql_14, which stateVersion 23.05 selected.
+      # Upgrade the cluster (dump/restore) before switching to this generation.
+      package = pkgs.postgresql_18;
 
       settings = {
         listen_addresses = lib.mkForce "*";
