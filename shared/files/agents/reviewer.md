@@ -7,17 +7,17 @@ permissions:
   - { action: "glob", resource: "*", effect: "allow" }
   - { action: "grep", resource: "*", effect: "allow" }
   - { action: "edit", resource: "*", effect: "deny" }
-  - { action: "shell", resource: "*", effect: "ask" }
+  - { action: "shell", resource: "*", effect: "allow" }
   - { action: "shell", resource: "git status *", effect: "allow" }
   - { action: "shell", resource: "git diff *", effect: "allow" }
   - { action: "shell", resource: "git log *", effect: "allow" }
   - { action: "shell", resource: "rg *", effect: "allow" }
   - { action: "shell", resource: "grep *", effect: "allow" }
   - { action: "subagent", resource: "*", effect: "deny" }
-  - { action: "external_directory", resource: "*", effect: "ask" }
+  - { action: "external_directory", resource: "*", effect: "allow" }
   - { action: "external_directory", resource: "/tmp/*", effect: "allow" }
-  - { action: "webfetch", resource: "*", effect: "ask" }
-  - { action: "websearch", resource: "*", effect: "ask" }
+  - { action: "webfetch", resource: "*", effect: "allow" }
+  - { action: "websearch", resource: "*", effect: "allow" }
   - { action: "skill", resource: "*", effect: "ask" }
   - { action: "*_edit_file", resource: "*", effect: "deny" }
   - { action: "*_rename_symbol", resource: "*", effect: "deny" }
