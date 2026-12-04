@@ -73,9 +73,7 @@ in
   hardware.alsa.enable = true;
   hardware.alsa.defaultDevice.playback = "hdmi:CARD=PCH,DEV=0";
 
-  services.journald.extraConfig = "
-    SystemMaxUse=5G
-  ";
+  services.journald.settings.Journal.SystemMaxUse = "5G";
 
   nix = {
     optimise.automatic = true;

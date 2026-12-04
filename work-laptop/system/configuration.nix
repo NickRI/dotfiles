@@ -120,9 +120,7 @@
     HandleLidSwitchExternalPower = "suspend"; # на зарядке/внешнем питании
     LidSwitchIgnoreInhibited = "yes";
   };
-  services.journald.extraConfig = "
-    SystemMaxUse=1G
-  ";
+  services.journald.settings.Journal.SystemMaxUse = "1G";
 
   # Don't let USB devices wake the computer from sleep.
   # nix-shell -p usbutils --run lsusb

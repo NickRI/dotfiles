@@ -53,9 +53,7 @@
   # Enable touchpad support (enabled default in most desktopManager).
   # services.xserver.libinput.enable = true;
 
-  services.journald.extraConfig = "
-    SystemMaxUse=256M
-  ";
+  services.journald.settings.Journal.SystemMaxUse = "256M";
 
   systemd.settings.Manager.RebootWatchdogSec = "2m";
 
