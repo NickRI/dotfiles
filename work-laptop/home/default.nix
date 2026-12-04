@@ -28,6 +28,7 @@ in
   # environment.
   home.packages = with upkgs; [
     docker-compose
+    sqlite
 
     slack
     karere
