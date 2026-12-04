@@ -19,7 +19,7 @@ nixpkgs.lib.nixosSystem {
       nixpkgs.overlays = [
         (final: prev: {
           unstable = import nixpkgs-unstable {
-            stdenv.hostPlatform = prev.stdenv.hostPlatform;
+            system = prev.stdenv.hostPlatform.system;
           };
         })
       ];
