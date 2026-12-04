@@ -33,10 +33,12 @@ let
     output = 65536;
   };
 
-  # Vulkan build for the llama.cpp models served by llama-swap. Nixpkgs
-  # ships 1.1.0 (`pkgs.unstable.llama-cpp-vulkan`), which predates Qwen4
-  # support; v1.1.1 is the first release with it. Use upstream's published
-  # Vulkan binary instead of compiling that revision from source.
+  # Vulkan build for the llama.cpp models served by llama-swap. Temporary:
+  # nixpkgs ships 1.1.0 (`pkgs.unstable.llama-cpp-vulkan`), which predates
+  # Qwen4 support; v1.1.1 is the first release with it. Use upstream's
+  # published Vulkan binary until nixpkgs catches up.
+  # TODO: once a nixpkgs llama.cpp supports Qwen4, delete this derivation
+  # and use pkgs.llama-cpp again instead of this custom build.
   llamaVulkan = pkgs.stdenv.mkDerivation {
     pname = "llama-cpp";
     version = "1.1.1-b12994";
