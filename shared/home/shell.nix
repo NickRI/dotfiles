@@ -79,10 +79,10 @@ in
         "--border"
         "--layout=reverse-list"
       ];
-      fileWidgetOptions = [
+      fileWidget.options = [
         "--preview 'if [ -d {} ]; then eza -al --icons --color=always --no-permissions --no-time --no-user --group-directories-first {}; else bat -n --color=always --line-range :500 {}; fi'"
       ];
-      changeDirWidgetOptions = [
+      changeDirWidget.options = [
         "--preview 'eza -al --icons --color=always --no-permissions --no-time --no-user --group-directories-first {}'"
       ];
     };
