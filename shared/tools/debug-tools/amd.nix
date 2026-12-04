@@ -3,7 +3,7 @@
 pkgs.python3Packages.buildPythonApplication rec {
   pname = "amd-debug-tools";
   version = "0.2.20";
-  format = "pyproject";
+  pyproject = true;
 
   src = pkgs.fetchgit {
     url = "https://git.kernel.org/pub/scm/linux/kernel/git/superm1/amd-debug-tools.git";
@@ -32,17 +32,18 @@ pkgs.python3Packages.buildPythonApplication rec {
   ];
 
   makeWrapperArgs = [
-    "--prefix PATH : ${
-      lib.makeBinPath [
-        pkgs.acpica-tools
-        pkgs.ethtool
-        pkgs.libdisplay-info
-        pkgs.systemd
-        pkgs.util-linux
-        pkgs.eudev
-        pkgs.gcc.cc.lib
-      ]
-    }"
+    "--prefix"
+    "PATH"
+    ":"
+    (lib.makeBinPath [
+      pkgs.acpica-tools
+      pkgs.ethtool
+      pkgs.libdisplay-info
+      pkgs.systemd
+      pkgs.util-linux
+      pkgs.eudev
+      pkgs.gcc.cc.lib
+    ])
   ];
 
   doCheck = false;
