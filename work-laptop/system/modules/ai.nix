@@ -472,15 +472,15 @@ in
       enable = true;
       settings = {
         healthCheckTimeout = 300;
-        # All three models want most of the 48 GB, so they are alternatives:
-        # requesting one evicts the others instead of trying to co-reside.
+        # Flash-Next wants the whole GPU and runs alone. The two 35B models
+        # fit together, so q36 and q4 can serve concurrently.
         matrix = {
           vars = {
             q38 = "qwen3.8-flash-next-iq2_xs";
             q36 = "qwen3.6-35b-a3b-ud-q2-k-xl-mtp";
             q4 = "qwen4-35b-a3b-ud-q2-k-xl";
           };
-          sets.qwen = "q38 | q36 | q4";
+          sets.qwen = "q38 | (q36 & q4)";
         };
         models = {
           "qwen3.8-flash-next-iq2_xs" = {
