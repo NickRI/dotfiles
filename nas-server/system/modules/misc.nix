@@ -80,7 +80,7 @@ in
   systemd.services.kavita = lib.mkIf (config.services.kavita.enable) {
     path = [ pkgs.sqlite ];
     serviceConfig.LoadCredential = lib.mkForce [
-      "token:${config.services.kavita.tokenKeyFile}"
+      "token_key:${config.sops.secrets.kavita-token.path}"
       "smtp-login:${config.sops.secrets."smtp/login".path}"
       "smtp-password:${config.sops.secrets."smtp/password".path}"
     ];
@@ -120,9 +120,10 @@ in
       settings = {
         IpAddresses = "127.0.0.1";
         Port = kavita-listen-port;
+        TokenKey = "@token_key@";
       };
       dataDir = "/storage/kavita";
-      tokenKeyFile = config.sops.secrets.kavita-token.path;
+      credentials.token_key = config.sops.secrets.kavita-token.path;
     };
 
     immich = {
