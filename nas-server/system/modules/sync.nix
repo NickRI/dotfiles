@@ -106,95 +106,15 @@ in
         };
       };
 
-      folders = {
-        nikolai-downloads = {
-          path = "/storage/syncthing/nikolai/downloads";
-          devices = [ "work-laptop" ];
-          versioning = {
-            type = "simple";
-            params = {
-              keep = "10";
-              cleanoutDays = "180";
-            };
-          };
-        };
-        nikolai-music = {
-          path = "/storage/syncthing/nikolai/music";
-          devices = [ "work-laptop" ];
-          versioning = {
-            type = "simple";
-            params = {
-              keep = "10";
-              cleanoutDays = "180";
-            };
-          };
-        };
-        nikolai-images = {
-          path = "/storage/syncthing/nikolai/images";
-          devices = [ "work-laptop" ];
-          versioning = {
-            type = "simple";
-            params = {
-              keep = "10";
-              cleanoutDays = "180";
-            };
-          };
-        };
-        nikolai-videos = {
-          path = "/storage/syncthing/nikolai/videos";
-          devices = [ "work-laptop" ];
-          versioning = {
-            type = "simple";
-            params = {
-              keep = "10";
-              cleanoutDays = "180";
-            };
-          };
-        };
-        nikolai-documents = {
-          path = "/storage/syncthing/nikolai/documents";
-          devices = [ "work-laptop" ];
-          versioning = {
-            type = "simple";
-            params.keep = "10";
-          };
-        };
-        nikolai-desktop = {
-          path = "/storage/syncthing/nikolai/desktop";
-          devices = [ "work-laptop" ];
-          versioning = {
-            type = "simple";
-            params = {
-              keep = "10";
-              cleanoutDays = "180";
-            };
-          };
-        };
-        nikolai-dropbox = {
-          path = "/storage/syncthing/nikolai/dropbox";
-          devices = [ "work-laptop" ];
-          pullerMaxPendingKiB = 65536;
-          versioning = {
-            type = "simple";
-            params = {
-              keep = "10";
-              cleanoutDays = "180";
-            };
-          };
-        };
-        nikolai-go-code = {
-          path = "/storage/syncthing/nikolai/code/go";
-          devices = [ "work-laptop" ];
-          pullerMaxPendingKiB = 65536;
-          versioning = {
-            type = "simple";
-            params = {
-              keep = "10";
-              cleanoutDays = "180";
-            };
-          };
-        };
+      folders = import ../../../shared/syncthing/directories.nix {
+        role = "nas";
       };
     };
+  };
+
+  # syncthing-init is ordered after syncthing.service, but the web UI/API can
+  # still be a moment away; without this wait the config PATCH fails at boot.
+  systemd.services.syncthing-init = lib.mkIf (config.services.syncthing.enable) {
+    serviceConfig.ExecStartPre = "${pkgs.bash}/bin/bash -c 'until ${pkgs.curl}/bin/curl -sf http://${config.services.syncthing.guiAddress}/rest/noauth/health >/dev/null; do sleep 1; done'";
   };
 }

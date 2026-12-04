@@ -26,13 +26,11 @@
     type = "Application";
   };
 
-  dconf.settings =
-    with lib.hm.gvariant;
-    lib.mkIf (config.services.syncthing.enable) {
-      "org/gnome/shell" = {
-        enabled-extensions = [ "syncthing-toggle@rehhouari.github.com" ];
-      };
+  dconf.settings = lib.mkIf (config.services.syncthing.enable) {
+    "org/gnome/shell" = {
+      enabled-extensions = [ "syncthing-toggle@rehhouari.github.com" ];
     };
+  };
 
   services.syncthing = {
     enable = true;
@@ -51,98 +49,16 @@
         };
       };
 
-      folders = {
-        nikolai-downloads = {
-          path = "${config.home.homeDirectory}/Загрузки";
-          devices = [ "nas" ];
-          versioning = {
-            type = "simple";
-            params = {
-              keep = "10";
-              cleanoutDays = "30";
-            };
-          };
-        };
-        nikolai-music = {
-          path = "${config.home.homeDirectory}/Музыка";
-          devices = [ "nas" ];
-          versioning = {
-            type = "simple";
-            params = {
-              keep = "10";
-              cleanoutDays = "30";
-            };
-          };
-        };
-        nikolai-images = {
-          path = "${config.home.homeDirectory}/Изображения";
-          devices = [ "nas" ];
-          versioning = {
-            type = "simple";
-            params = {
-              keep = "10";
-              cleanoutDays = "30";
-            };
-          };
-        };
-        nikolai-videos = {
-          path = "${config.home.homeDirectory}/Видео";
-          devices = [ "nas" ];
-          versioning = {
-            type = "simple";
-            params = {
-              keep = "10";
-              cleanoutDays = "30";
-            };
-          };
-        };
-        nikolai-documents = {
-          path = "${config.home.homeDirectory}/Документы";
-          devices = [ "nas" ];
-          versioning = {
-            type = "simple";
-            params = {
-              keep = "10";
-              cleanoutDays = "30";
-            };
-          };
-        };
-        nikolai-desktop = {
-          path = "${config.home.homeDirectory}/Рабочий стол";
-          devices = [ "nas" ];
-          versioning = {
-            type = "simple";
-            params = {
-              keep = "10";
-              cleanoutDays = "30";
-            };
-          };
-        };
-        nikolai-dropbox = {
-          path = "${config.home.homeDirectory}/Dropbox";
-          devices = [ "nas" ];
-          pullerMaxPendingKiB = 65536;
-          versioning = {
-            type = "simple";
-            params = {
-              keep = "10";
-              cleanoutDays = "30";
-            };
-          };
-        };
-        nikolai-go-code = {
-          path = "${config.home.homeDirectory}/go/src";
-          devices = [ "nas" ];
-          pullerMaxPendingKiB = 65536;
-          versioning = {
-            type = "simple";
-            params = {
-              keep = "10";
-              cleanoutDays = "30";
-            };
-          };
-        };
+      folders = import ../../../shared/syncthing/directories.nix {
+        role = "laptop";
+        home = config.home.homeDirectory;
       };
     };
+  };
+
+  # syncthing-init is ordered after syncthing.service, but the web UI/API can
+  # still be a moment away; without this wait the config PATCH fails at boot.
+  systemd.user.services.syncthing-init = lib.mkIf (config.services.syncthing.enable) {
+    serviceConfig.ExecStartPre = "${pkgs.bash}/bin/bash -c 'until ${pkgs.curl}/bin/curl -sf http://${config.services.syncthing.guiAddress}/rest/noauth/health >/dev/null; do sleep 1; done'";
   };
 }
