@@ -25,7 +25,12 @@ in
   };
 
   security.acme.certs = {
-    ${nextcloud-domain} = lib.mkIf (config.services.nextcloud.enable) config.security.acme.defaults;
+    # `config.security.acme.defaults` now carries the removed
+    # `dnsPropagationCheck` option, which cert submodules reject. Drop it;
+    # both replacement options default to true, matching the old behaviour.
+    ${nextcloud-domain} =
+      lib.mkIf (config.services.nextcloud.enable)
+        (builtins.removeAttrs config.security.acme.defaults [ "dnsPropagationCheck" ]);
   };
 
   sops = lib.mkIf (config.services.nextcloud.enable) {
@@ -150,9 +155,8 @@ in
       };
 
       config = {
-        adminuser = "nikolai";
-        adminpassFile = config.sops.secrets."nextcloud/admin-password".path;
-
+        # Nextcloud 34 dropped adminuser/adminpassFile; create the admin with
+        # `nextcloud-occ user:add <username>` after the first start.
         dbtype = "pgsql";
         dbhost = "localhost:5432";
         dbuser = "nextcloud";
