@@ -24,10 +24,10 @@ let
     output = 4096;
   };
 
-  # qwen4 run options. The architecture supports 1M context; 256K keeps the
-  # KV small and matches the long agent sessions this model targets.
+  # qwen4 run options. The architecture supports 1M context; 64K keeps the
+  # KV small and matches the short agent sessions we run here.
   qwen4 = {
-    context = 262144;
+    context = 65536;
     parameters = "35B";
     active_parameters = "3B";
     output = 65536;
@@ -509,9 +509,9 @@ in
           };
           "qwen4-35b-a3b-ud-q2-k-xl" = {
             # Download into /var/lib/llama-swap/models/qwen4: llama-swap
-            # cannot read /home/nikolai (0700). The engram table stays out of
-            # VRAM, so mmap is required.
-            cmd = "${pkgs.bash}/bin/sh -c 'exec ${llamaVulkan}/bin/llama-server -m /var/lib/llama-swap/models/qwen4/UD-Q2_K_XL/Qwen4-35B-A3B-UD-Q2_K_XL-00001-of-00002.gguf --mmproj /var/lib/llama-swap/models/qwen4/mmproj-BF16.gguf --host 127.0.0.1 --port \${PORT} -ngl 99 -c ${toString metadata.qwen4.context} -fa on --jinja --parallel 1 --offline --fit off --load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU --spec-type draft-mtp --spec-draft-n-max 2'";
+            # cannot read /home/nikolai (0700). Keep the engram in VRAM: the
+            # iGPU has the room and it is read on every token.
+            cmd = "${pkgs.bash}/bin/sh -c 'exec ${llamaVulkan}/bin/llama-server -m /var/lib/llama-swap/models/qwen4/UD-Q2_K_XL/Qwen4-35B-A3B-UD-Q2_K_XL-00001-of-00002.gguf --mmproj /var/lib/llama-swap/models/qwen4/mmproj-BF16.gguf --host 127.0.0.1 --port \${PORT} -ngl all -c ${toString metadata.qwen4.context} -fa on --jinja --parallel 1 --offline --fit off --load-mode mmap --lazy-mode on --spec-type draft-mtp --spec-draft-n-max 2 -ngld all'";
             checkEndpoint = "/health";
             proxy = "http://127.0.0.1:\${PORT}";
             ttl = 600;
