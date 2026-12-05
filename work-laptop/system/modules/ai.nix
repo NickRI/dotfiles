@@ -509,9 +509,10 @@ in
           };
           "qwen4-35b-a3b-ud-q2-k-xl" = {
             # Download into /var/lib/llama-swap/models/qwen4: llama-swap
-            # cannot read /home/nikolai (0700). Keep the engram in VRAM: the
-            # iGPU has the room and it is read on every token.
-            cmd = "${pkgs.bash}/bin/sh -c 'exec ${llamaVulkan}/bin/llama-server -m /var/lib/llama-swap/models/qwen4/UD-Q2_K_XL/Qwen4-35B-A3B-UD-Q2_K_XL-00001-of-00002.gguf --mmproj /var/lib/llama-swap/models/qwen4/mmproj-BF16.gguf --host 127.0.0.1 --port \${PORT} -ngl all -c ${toString metadata.qwen4.context} -fa on --jinja --parallel 1 --offline --fit off --load-mode mmap --lazy-mode on --spec-type draft-mtp --spec-draft-n-max 1 -ngld all'";
+            # cannot read /home/nikolai (0700). Keep the 20B engram table on
+            # the host (`-ot per_layer_token_embd=CPU`); with lazy mmap it can
+            # stay in RAM or on disk and leaves VRAM headroom.
+            cmd = "${pkgs.bash}/bin/sh -c 'exec ${llamaVulkan}/bin/llama-server -m /var/lib/llama-swap/models/qwen4/UD-Q2_K_XL/Qwen4-35B-A3B-UD-Q2_K_XL-00001-of-00002.gguf --mmproj /var/lib/llama-swap/models/qwen4/mmproj-BF16.gguf --host 127.0.0.1 --port \${PORT} -ngl all -c ${toString metadata.qwen4.context} -fa on --jinja --parallel 1 --offline --fit off --load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU --spec-type draft-mtp --spec-draft-n-max 1 -ngld all'";
             checkEndpoint = "/health";
             proxy = "http://127.0.0.1:\${PORT}";
             ttl = 600;
