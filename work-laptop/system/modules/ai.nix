@@ -499,12 +499,12 @@ in
             # mmap avoids a full host-RAM copy and `-ngl all` keeps every
             # layer plus the KV cache in VRAM (llama.cpp 1.x replaced the old
             # `--no-mmap` with `--load-mode`).
-            cmd = "${pkgs.bash}/bin/sh -c 'exec ${llamaVulkan}/bin/llama-server -m /var/lib/llama-swap/models/Qwen3.6-35B-A3B-UD-Q2_K_XL-MTP.gguf --host 127.0.0.1 --port \${PORT} -ngl all --load-mode mmap -c ${toString metadata.qwen36.context} -fa on --jinja --reasoning-budget 512 --parallel 1 --offline --fit off --spec-type draft-mtp --spec-draft-n-max 2 -ngld all'";
+            cmd = "${pkgs.bash}/bin/sh -c 'exec ${llamaVulkan}/bin/llama-server -m /var/lib/llama-swap/models/Qwen3.6-35B-A3B-UD-Q2_K_XL-MTP.gguf --host 127.0.0.1 --port \${PORT} -ngl all --load-mode mmap -c ${toString metadata.qwen36.context} -fa on --jinja --reasoning-budget 512 --parallel 2 --offline --fit off --spec-type draft-mtp --spec-draft-n-max 2 -ngld all'";
             checkEndpoint = "/health";
             proxy = "http://127.0.0.1:\${PORT}";
             ttl = 600;
             name = "Qwen3.6-35B-A3B UD-Q2_K_XL MTP";
-            description = "${metadata.qwen36.parameters} total, ~${metadata.qwen36.active_parameters} active, UD-Q2_K_XL, MTP speculative decoding (draft 2), Vulkan";
+            description = "${metadata.qwen36.parameters} total, ~${metadata.qwen36.active_parameters} active, UD-Q2_K_XL, MTP speculative decoding (draft 2), 2 slots, Vulkan";
             metadata = metadata.qwen36;
           };
           "qwen4-35b-a3b-ud-q2-k-xl" = {
