@@ -36,8 +36,6 @@
     efi.canTouchEfiVariables = true;
   };
 
-  boot.binfmt.emulatedSystems = [ "aarch64-linux" ];
-
   # Enable CUPS to print documents.
   services.printing.enable = false;
 
@@ -139,7 +137,6 @@
       automatic = true;
     };
     settings = {
-      extra-platforms = config.boot.binfmt.emulatedSystems;
       substituters = lib.mkForce [
         "https://cache.nixos.org?priority=30"
         "https://ncps.nas.firefly.red?priority=50"
