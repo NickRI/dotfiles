@@ -43,7 +43,6 @@ in
     kubectl
 
     ledger-live-desktop
-    qemu
 
     chatgpt-cli
     librepods
