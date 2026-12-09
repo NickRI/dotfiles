@@ -94,5 +94,6 @@
   "workbench.colorTheme": "Dark Modern",
   "workbench.iconTheme": "material-icon-theme",
   "workbench.startupEditor": "none",
-  "yaml.format.enable": true
+  "yaml.format.enable": true,
+  "redhat.telemetry.enabled": true
 }
