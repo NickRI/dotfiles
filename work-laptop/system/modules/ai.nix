@@ -340,6 +340,7 @@ in
           "--executablePath=${pkgs.unstable.chromium}/bin/chromium"
           # Google collects tool usage statistics unless told otherwise.
           "--no-usage-statistics"
+          "--headless"
         ];
         timeout.startup = 120000;
         enabled = true;
