@@ -512,12 +512,12 @@ in
             # cannot read /home/nikolai (0700). Keep the 20B engram table on
             # the host (`-ot per_layer_token_embd=CPU`); with lazy mmap it can
             # stay in RAM or on disk and leaves VRAM headroom.
-            cmd = "${pkgs.bash}/bin/sh -c 'exec ${llamaVulkan}/bin/llama-server -m /var/lib/llama-swap/models/qwen4/UD-Q2_K_XL/Qwen4-35B-A3B-UD-Q2_K_XL-00001-of-00002.gguf --mmproj /var/lib/llama-swap/models/qwen4/mmproj-BF16.gguf --host 127.0.0.1 --port \${PORT} -ngl all -c ${toString metadata.qwen4.context} -fa on --jinja --parallel 1 --offline --fit off --load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU --spec-type draft-mtp --spec-draft-n-max 1 -ngld all'";
+            cmd = "${pkgs.bash}/bin/sh -c 'exec ${llamaVulkan}/bin/llama-server -m /var/lib/llama-swap/models/qwen4/UD-Q2_K_XL/Qwen4-35B-A3B-UD-Q2_K_XL-00001-of-00002.gguf --mmproj /var/lib/llama-swap/models/qwen4/mmproj-BF16.gguf -md /var/lib/llama-swap/strata-data/qwen4-mtp/mtp-Qwen4-35B-A3B-Q4_K.gguf --host 127.0.0.1 --port \${PORT} -ngl all -c ${toString metadata.qwen4.context} -fa on --jinja --parallel 1 --offline --fit off --load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU --spec-type draft-mtp --spec-draft-n-max 2 -ngld all'";
             checkEndpoint = "/health";
             proxy = "http://127.0.0.1:\${PORT}";
             ttl = 600;
             name = "Qwen4-35B-A3B UD-Q2_K_XL MTP";
-            description = "${metadata.qwen4.parameters} total, ~${metadata.qwen4.active_parameters} active, UD-Q2_K_XL, 64K context, MTP speculative decoding (draft 1), Vulkan";
+            description = "${metadata.qwen4.parameters} total, ~${metadata.qwen4.active_parameters} active, UD-Q2_K_XL, 64K context, updated MTP head, speculative decoding (draft 2), Vulkan";
             metadata = metadata.qwen4;
           };
         };
