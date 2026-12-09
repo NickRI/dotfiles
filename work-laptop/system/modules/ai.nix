@@ -27,7 +27,7 @@ let
   # qwen4 run options. The architecture supports 1M context; 64K keeps the
   # KV small and matches the short agent sessions we run here.
   qwen4 = {
-    context = 65536;
+    context = 131072;
     parameters = "35B";
     active_parameters = "3B";
     output = 65536;
