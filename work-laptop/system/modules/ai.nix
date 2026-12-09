@@ -21,7 +21,7 @@ let
     context = 131072;
     parameters = "35B";
     active_parameters = "3B";
-    output = 4096;
+    output = 65536;
   };
 
   # qwen4 run options. The architecture supports 1M context; 64K keeps the
