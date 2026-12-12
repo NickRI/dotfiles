@@ -14,7 +14,7 @@
     # Include the results of the hardware scan.
     ./networking.nix
     ./disk-config.nix
-    ./modules/ai.nix
+    ./modules/ai
     ./modules/yubikey.nix
     ./modules/gnome.nix
     ./modules/bitwarden.nix
