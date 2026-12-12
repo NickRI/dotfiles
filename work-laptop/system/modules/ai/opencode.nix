@@ -83,8 +83,8 @@ let
           ];
         };
         "Qwen4-35B-A3B" = {
-          modelID = "qwen4-35b-a3b-ud-q2-k-xl";
-          name = "Qwen4-35B-A3B ${metadata.qwen4.parameters} / ${metadata.qwen4.active_parameters}";
+          modelID = "qwen4-35b-a3b-ud-q4-k-xl";
+          name = "Qwen4-35B-A3B Q4_K_XL ${metadata.qwen4.parameters} / ${metadata.qwen4.active_parameters}";
           capabilities = {
             tools = true;
             input = [ "text" ];

@@ -7,6 +7,13 @@ let
   # qwen4 runs the patched build with its opt-in env knobs. Use an absolute
   # coreutils `env` because the service has a minimal PATH.
   qwen4Env = lib.concatStringsSep " " ctx.qwen4EngineEnv;
+  # Q4 code-optimized decode stack: CodeMTP + d2t with deeper adaptive drafts.
+  q4DeepEnv = lib.concatStringsSep " " (ctx.qwen4EngineEnv ++ [
+    "LLAMA_SPEC_P_MIN_POS=0,0.35,0.35,0.7,0.85"
+    "LLAMA_SPEC_P_CONT_POS=0,0,0.6,0.7"
+    "LLAMA_SPEC_DEEP_FROM=3"
+    "LLAMA_SPEC_DEEP_ACC=2"
+  ]);
   qwen4EnvBin = "${pkgs.coreutils}/bin/env";
 in
 {
@@ -18,6 +25,8 @@ in
     serviceConfig = {
       StateDirectory = null;
       DynamicUser = lib.mkForce false;
+      # Models live under /var/lib/llama-swap (ReadWritePaths), so the default
+      # PrivateTmp sandbox stays on.
       User = "llama-swap";
       Group = "llama-swap";
       ReadWritePaths = [ ctx.llamaSwapDir ];
@@ -60,13 +69,13 @@ in
     enable = true;
     settings = {
       healthCheckTimeout = 300;
-      # Flash-Next wants the whole GPU and runs alone. The two 35B models
-      # fit together, so q36 and q4 can serve concurrently.
+      # Flash-Next wants the whole GPU and runs alone. q36 and q4 may run
+      # together when VRAM allows (at full context they may not both fit).
       matrix = {
         vars = {
           q38 = "qwen3.8-flash-next-iq2_xs";
           q36 = "qwen3.6-35b-a3b-ud-q2-k-xl-mtp";
-          q4 = "qwen4-35b-a3b-ud-q2-k-xl";
+          q4 = "qwen4-35b-a3b-ud-q4-k-xl";
         };
         sets.qwen = "q38 | (q36 & q4)";
       };
@@ -84,19 +93,20 @@ in
         "qwen3.6-35b-a3b-ud-q2-k-xl-mtp" = ctx.llamaSwapBase // {
           # The file lives in /var/lib/llama-swap/models: llama-swap cannot
           # read /home/nikolai (0700). Put new models there.
-          cmd = "${pkgs.bash}/bin/sh -c 'exec ${ctx.llamaVulkan}/bin/llama-server -m ${ctx.modelsDir}/Qwen3.6-35B-A3B-UD-Q2_K_XL-MTP.gguf --host 127.0.0.1 --port \${PORT} -c ${toString metadata.qwen36.context} --reasoning-budget 512 --parallel 2 ${ctx.commonFlags}'";
+          cmd = "${pkgs.bash}/bin/sh -c 'exec ${ctx.llamaVulkan}/bin/llama-server -m ${ctx.modelsDir}/Qwen3.6-35B-A3B-UD-Q2_K_XL-MTP.gguf --host 127.0.0.1 --port \${PORT} -c ${toString metadata.qwen36.context} --reasoning-budget 512 --parallel 1 ${ctx.commonFlags}'";
           name = "Qwen3.6-35B-A3B UD-Q2_K_XL MTP";
-          description = "${metadata.qwen36.parameters} total, ~${metadata.qwen36.active_parameters} active, UD-Q2_K_XL, MTP speculative decoding (draft 2), 2 slots, Vulkan";
+          description = "${metadata.qwen36.parameters} total, ~${metadata.qwen36.active_parameters} active, UD-Q2_K_XL, MTP speculative decoding (draft 2), 1 slot, Vulkan";
           metadata = metadata.qwen36;
         };
-        "qwen4-35b-a3b-ud-q2-k-xl" = ctx.llamaSwapBase // {
-          # Keep the 20B engram table on the host (`-ot per_layer_token_embd=CPU`);
-          # with lazy mmap it can stay in RAM or on disk and leaves VRAM headroom.
-          cmd = "${pkgs.bash}/bin/sh -c 'exec ${qwen4EnvBin} ${qwen4Env} ${ctx.qwen4Vulkan880m}/bin/llama-server -m ${ctx.modelsDir}/qwen4/UD-Q2_K_XL/Qwen4-35B-A3B-UD-Q2_K_XL-00001-of-00002.gguf --mmproj ${ctx.modelsDir}/qwen4/mmproj-BF16.gguf -md ${ctx.strataDataDir}/qwen4-mtp/mtp-Qwen4-35B-A3B-Q4_K.gguf --host 127.0.0.1 --port \${PORT} -c ${toString metadata.qwen4.context} --parallel 1 --lazy-mode on -ot per_layer_token_embd=CPU ${ctx.commonFlags}'";
-          name = "Qwen4-35B-A3B UD-Q2_K_XL MTP";
-          description = "${metadata.qwen4.parameters} total, ~${metadata.qwen4.active_parameters} active, UD-Q2_K_XL, ${
+        # Qwen4 UD-Q4_K_XL with the fork's code-optimized decode stack:
+        # CodeMTP (Q8_0) + d2t-64K (Q4_K) shards, deeper adaptive drafts.
+        # Files live under /var/lib/llama-swap/models/qwen4 (engram on CPU).
+        "qwen4-35b-a3b-ud-q4-k-xl" = ctx.llamaSwapBase // {
+          cmd = "${pkgs.bash}/bin/sh -c 'exec ${qwen4EnvBin} ${q4DeepEnv} ${ctx.qwen4Vulkan880m}/bin/llama-server -m ${ctx.modelsDir}/qwen4/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf --mmproj ${ctx.modelsDir}/qwen4/mmproj-BF16.gguf --shard ${ctx.modelsDir}/qwen4/shards/qwen4-d2t-64k-q4_K.gguf,${ctx.modelsDir}/qwen4/shards/qwen4-codemtp-blk40-q8_0.gguf --host 127.0.0.1 --port \${PORT} -c ${toString metadata.qwen4.context} --parallel 1 --lazy-mode on -ot per_layer_token_embd=CPU --cache-type-k q8_0 --cache-type-v q8_0 -ngl all --load-mode mmap -fa on --jinja --offline --fit off --batch-size 2048 --ubatch-size 2048 --spec-type draft-mtp --spec-draft-n-max 5 --spec-draft-p-min 0.35'";
+          name = "Qwen4-35B-A3B UD-Q4_K_XL (CodeMTP)";
+          description = "${metadata.qwen4.parameters} total, ~${metadata.qwen4.active_parameters} active, UD-Q4_K_XL + CodeMTP/d2t decode stack, ${
             toString (metadata.qwen4.context / 1024)
-          }K context, patched Vulkan build (880M/890M), speculative decoding (draft 2)";
+          }K context, q8_0 KV, patched Vulkan build";
           metadata = metadata.qwen4;
         };
       };
