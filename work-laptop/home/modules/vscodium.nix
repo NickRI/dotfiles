@@ -40,6 +40,10 @@ in
           # Go
           vscodeExtensions.golang.go
 
+          # Databases
+          vscodeExtensions.cweijan.vscode-database-client2
+          vscodeExtensions.cweijan.dbclient-jdbc
+
           # Nix
           vscodeExtensions.jnoortheen.nix-ide
           vscodeExtensions.mkhl.direnv

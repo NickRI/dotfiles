@@ -22,6 +22,7 @@
   },
   "code-runner.runInTerminal": true,
   "code-runner.saveAllFilesBeforeRun": true,
+  "database-client.telemetry.usesOnlineServices": false,
   "editor.bracketPairColorization.enabled": true,
   "editor.fontFamily": "MesloLGS Nerd Font, 'DejaVu Sans Mono', monospace",
   "editor.fontLigatures": true,
