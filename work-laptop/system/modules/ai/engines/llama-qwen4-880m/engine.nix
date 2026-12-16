@@ -29,6 +29,7 @@ let
 
     nativeBuildInputs = [
       pkgs.git
+      pkgs.patch
       pkgs.cacert
     ];
 
@@ -54,6 +55,14 @@ let
         }
       done
       echo "All patches applied successfully"
+
+      # Local patch 0031: qwen3-coder parser fixes from upstream d9fdc03
+      # (#33701 named tool_choice, #33772 empty-string parameter). The fork's
+      # a274a39 base predates both; the delta touches only this file.
+      echo "  Applying local patch 0031 (qwen3-coder parser fixes)..."
+      patch -p1 --batch --forward < ${
+        ./patches/0031-qwen3-coder-named-tool-choice-and-empty-param.patch
+      }
     '';
 
     installPhase = ''
