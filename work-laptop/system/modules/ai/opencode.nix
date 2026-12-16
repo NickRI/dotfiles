@@ -87,7 +87,8 @@ let
           name = "Qwen4-35B-A3B Q4_K_XL ${metadata.qwen4.parameters} / ${metadata.qwen4.active_parameters}";
           capabilities = {
             tools = true;
-            input = [ "text" ];
+            # The server loads mmproj-BF16.gguf, so the model takes images.
+            input = [ "text" "image" ];
             output = [ "text" ];
           };
           limit = {

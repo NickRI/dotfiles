@@ -6,14 +6,16 @@ let
   metadata = ctx.metadata;
   # qwen4 runs the patched build with its opt-in env knobs. Use an absolute
   # coreutils `env` because the service has a minimal PATH.
-  qwen4Env = lib.concatStringsSep " " ctx.qwen4EngineEnv;
   # Q4 code-optimized decode stack: CodeMTP + d2t with deeper adaptive drafts.
-  q4DeepEnv = lib.concatStringsSep " " (ctx.qwen4EngineEnv ++ [
-    "LLAMA_SPEC_P_MIN_POS=0,0.35,0.35,0.7,0.85"
-    "LLAMA_SPEC_P_CONT_POS=0,0,0.6,0.7"
-    "LLAMA_SPEC_DEEP_FROM=3"
-    "LLAMA_SPEC_DEEP_ACC=2"
-  ]);
+  q4DeepEnv = lib.concatStringsSep " " (
+    ctx.qwen4EngineEnv
+    ++ [
+      "LLAMA_SPEC_P_MIN_POS=0,0.35,0.35,0.7,0.85"
+      "LLAMA_SPEC_P_CONT_POS=0,0,0.6,0.7"
+      "LLAMA_SPEC_DEEP_FROM=3"
+      "LLAMA_SPEC_DEEP_ACC=2"
+    ]
+  );
   qwen4EnvBin = "${pkgs.coreutils}/bin/env";
 in
 {
@@ -101,12 +103,14 @@ in
         # Qwen4 UD-Q4_K_XL with the fork's code-optimized decode stack:
         # CodeMTP (Q8_0) + d2t-64K (Q4_K) shards, deeper adaptive drafts.
         # Files live under /var/lib/llama-swap/models/qwen4 (engram on CPU).
+        # --image-min-tokens 1024: the build's own recommendation for Qwen-VL;
+        # without it small images get ~160 vision tokens and OCR hallucinates.
         "qwen4-35b-a3b-ud-q4-k-xl" = ctx.llamaSwapBase // {
-          cmd = "${pkgs.bash}/bin/sh -c 'exec ${qwen4EnvBin} ${q4DeepEnv} ${ctx.qwen4Vulkan880m}/bin/llama-server -m ${ctx.modelsDir}/qwen4/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf --mmproj ${ctx.modelsDir}/qwen4/mmproj-BF16.gguf --shard ${ctx.modelsDir}/qwen4/shards/qwen4-d2t-64k-q4_K.gguf,${ctx.modelsDir}/qwen4/shards/qwen4-codemtp-blk40-q8_0.gguf --host 127.0.0.1 --port \${PORT} -c ${toString metadata.qwen4.context} --parallel 1 --lazy-mode on -ot per_layer_token_embd=CPU --cache-type-k q8_0 --cache-type-v q8_0 -ngl all --load-mode mmap -fa on --jinja --offline --fit off --batch-size 2048 --ubatch-size 2048 --spec-type draft-mtp --spec-draft-n-max 5 --spec-draft-p-min 0.35'";
+          cmd = "${pkgs.bash}/bin/sh -c 'exec ${qwen4EnvBin} ${q4DeepEnv} ${ctx.qwen4Vulkan880m}/bin/llama-server -m ${ctx.modelsDir}/qwen4/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf --mmproj ${ctx.modelsDir}/qwen4/mmproj-BF16.gguf --image-min-tokens 1024 --shard ${ctx.modelsDir}/qwen4/shards/qwen4-d2t-64k-q4_K.gguf,${ctx.modelsDir}/qwen4/shards/qwen4-codemtp-blk40-q8_0.gguf --host 127.0.0.1 --port \${PORT} -c ${toString metadata.qwen4.context} --parallel 1 --lazy-mode on -ot per_layer_token_embd=CPU --cache-type-k q8_0 --cache-type-v q8_0 -ngl all --load-mode mmap -fa on --jinja --offline --fit off --batch-size 2048 --ubatch-size 2048 --spec-type draft-mtp --spec-draft-n-max 5 --spec-draft-p-min 0.35'";
           name = "Qwen4-35B-A3B UD-Q4_K_XL (CodeMTP)";
           description = "${metadata.qwen4.parameters} total, ~${metadata.qwen4.active_parameters} active, UD-Q4_K_XL + CodeMTP/d2t decode stack, ${
             toString (metadata.qwen4.context / 1024)
-          }K context, q8_0 KV, patched Vulkan build";
+          }K context, q8_0 KV, vision (mmproj), patched Vulkan build";
           metadata = metadata.qwen4;
         };
       };
