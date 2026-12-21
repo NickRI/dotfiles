@@ -42,6 +42,15 @@ let
     output = 65536;
   };
 
+  # Bonsai 2 9B run options. Dense 9B ternary model; 16K context leaves
+  # plenty of headroom to run alongside other models on the iGPU.
+  bonsai = {
+    context = 16384;
+    parameters = "9B";
+    active_parameters = "9B";
+    output = 16384;
+  };
+
   # Base directories under /var/lib/llama-swap (service state dir).
   llamaSwapDir = "/var/lib/llama-swap";
   modelsDir = "${llamaSwapDir}/models";
@@ -59,6 +68,7 @@ let
     qwen38 = extractMetadata qwen38;
     qwen36 = extractMetadata qwen36;
     qwen4 = extractMetadata qwen4;
+    bonsai = extractMetadata bonsai;
   };
 
   # Flags shared by every llama-server model (Vulkan offload, FA, MTP
@@ -87,6 +97,7 @@ let
   };
   qwen4Vulkan880m = import ./engines/llama-qwen4-880m/engine.nix { inherit pkgs; };
   qwen4EngineEnv = import ./engines/llama-qwen4-880m/env.nix;
+  llamaBonsai = import ./engines/llama-cpp-bonsai.nix { inherit pkgs; };
 
   dropArg =
     flag: args:
@@ -149,6 +160,7 @@ in
     qwen38
     qwen36
     qwen4
+    bonsai
     metadata
     commonFlags
     llamaSwapBase
@@ -160,6 +172,7 @@ in
     llamaVulkanLatest
     qwen4Vulkan880m
     qwen4EngineEnv
+    llamaBonsai
     runConfig
     serve
     ;

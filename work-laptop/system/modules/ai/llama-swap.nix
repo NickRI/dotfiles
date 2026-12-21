@@ -17,6 +17,7 @@ let
     ]
   );
   qwen4EnvBin = "${pkgs.coreutils}/bin/env";
+  bonsaiModel = "${ctx.modelsDir}/Ternary-Bonsai-2-9B-PQ2_0-MTP-Q8_0.gguf";
 in
 {
   systemd.services.llama-swap = {
@@ -79,8 +80,14 @@ in
           q36 = "qwen3.6-35b-a3b-ud-q2-k-xl-mtp";
           q4 = "qwen4-35b-a3b-ud-q4-k-xl";
           q4up = "qwen4-35b-a3b-ud-q4-k-xl-upstream";
+          bonsai = "ternary-bonsai-2-9b-pq2-0-mtp-q8-0";
         };
-        sets.qwen = "q38 | (q36 & q4)";
+        sets = {
+          qwen = "q38 | (q36 & q4)";
+          # Bonsai is small and may share the GPU with any other model. The
+          # upstream Qwen4 A/B variant stays standalone with other Qwens.
+          with_bonsai = "bonsai | ((q38 | (q36 & q4) | q4up) & bonsai)";
+        };
       };
       models = {
         "qwen3.8-flash-next-iq2_xs" = {
@@ -126,6 +133,18 @@ in
             toString (metadata.qwen4.context / 1024)
           }K context, q8_0 KV, vision (mmproj), upstream Vulkan";
           metadata = metadata.qwen4;
+        };
+        # Bonsai 2 9B ternary (PQ2_0) with its built-in MTP draft head. Needs
+        # the PrismML fork; file staged under /var/lib/llama-swap/models.
+        # Pin to Vulkan0 so there is no silent CPU fallback, and move the token
+        # embedding to GPU too (otherwise mmap leaves it CPU_Mapped).
+        "ternary-bonsai-2-9b-pq2-0-mtp-q8-0" = ctx.llamaSwapBase // {
+          cmd = "${pkgs.bash}/bin/sh -c 'exec ${ctx.llamaBonsai}/bin/llama-server -m ${bonsaiModel} --host 127.0.0.1 --port \${PORT} -c ${toString metadata.bonsai.context} --parallel 1 --cache-type-k q8_0 --cache-type-v q8_0 --kv-offload --device Vulkan0 --spec-draft-device Vulkan0 -ot token_embd.weight=Vulkan0 ${ctx.commonFlags}'";
+          name = "Ternary-Bonsai-2-9B PQ2_0 MTP";
+          description = "${metadata.bonsai.parameters} dense ternary (PQ2_0), MTP speculative decoding (draft 2), ${
+            toString (metadata.bonsai.context / 1024)
+          }K context, q8_0 KV, fully on Vulkan0 (PrismML fork)";
+          metadata = metadata.bonsai;
         };
       };
     };
