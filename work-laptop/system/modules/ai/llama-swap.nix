@@ -93,7 +93,7 @@ in
         "qwen3.8-flash-next-iq2_xs" = {
           cmd = "${pkgs.bash}/bin/sh -c '${ctx.serve "strata-iq2_xs.json"}'";
           checkEndpoint = "/health";
-          ttl = 600;
+          ttl = 3600;
           name = "Qwen3.8-Flash-Next IQ2_XS (${metadata.qwen38.parameters}, ${metadata.qwen38.active_parameters} active)";
           description = "125B total parameters, ~6B active per token, plus a 51B n-gram embedding table; ${
             toString (metadata.qwen38.context / 1024)

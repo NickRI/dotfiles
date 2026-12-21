@@ -13,7 +13,7 @@ let
       package = "@opencode/ai/providers/openai-compatible";
       settings = {
         baseURL = "http://127.0.0.1:8080/v1";
-        # Models are unloaded after ten minutes, so a cold start can take a
+        # Models are unloaded after an hour, so a cold start can take a
         # while. The default header timeout is five minutes.
         headerTimeout = 600000;
       };

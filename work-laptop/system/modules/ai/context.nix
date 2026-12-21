@@ -79,7 +79,7 @@ let
   llamaSwapBase = {
     checkEndpoint = "/health";
     proxy = "http://127.0.0.1:\${PORT}";
-    ttl = 600;
+    ttl = 3600;
   };
 
   # Engines. qwen3.6 uses the b12994 upstream Vulkan binary; qwen4 has two
