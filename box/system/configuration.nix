@@ -41,6 +41,7 @@ in
     # Include the results of the hardware scan.
     ./networking.nix
     ./disk-config.nix
+    ./modules/acme.nix
     ./modules/ai
     ../../shared/system/i18n.nix
     (import ../../shared/system/sops.nix (
