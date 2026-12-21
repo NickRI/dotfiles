@@ -88,7 +88,10 @@ let
           capabilities = {
             tools = true;
             # The server loads mmproj-BF16.gguf, so the model takes images.
-            input = [ "text" "image" ];
+            input = [
+              "text"
+              "image"
+            ];
             output = [ "text" ];
           };
           limit = {
