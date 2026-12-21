@@ -125,6 +125,18 @@ in
 
     settings = {
       healthCheckTimeout = 300;
+      # Both models fit in RAM side by side (weights ~2.7 GB + ~2 GB plus
+      # KV), so let them run at the same time instead of swapping each
+      # other out. Subsets are allowed, so each still runs alone too.
+      matrix = {
+        vars = {
+          bonsai = "bonsai-9b";
+          qwen = "qwen2-vl-2b";
+        };
+        sets = {
+          all = "bonsai & qwen";
+        };
+      };
       models = {
         "bonsai-9b" = {
           cmd = "${bonsai} \${PORT}";
