@@ -22,6 +22,19 @@ let
       ]
     ))
   );
+
+  # Kodi keeps its idle-suspend timer in guisettings.xml (not in
+  # advancedsettings.xml), so clear it before each start.
+  start-kodi = pkgs.writeShellScript "start-kodi" ''
+    set -eu
+    guisettings=/home/tv/.kodi/userdata/guisettings.xml
+    if [ -f "$guisettings" ]; then
+      ${pkgs.gnused}/bin/sed -i -E \
+        -e 's|<setting id="powermanagement\.shutdowntime"[^>]*>[^<]*</setting>|<setting id="powermanagement.shutdowntime">0</setting>|' \
+        "$guisettings"
+    fi
+    exec ${custom-kodi}/bin/kodi-standalone "$@"
+  '';
 in
 {
   imports = [
@@ -137,7 +150,7 @@ in
     enable = true;
     settings = {
       initial_session = {
-        command = "${custom-kodi}/bin/kodi-standalone";
+        command = "${start-kodi}";
         user = "tv";
       };
       default_session = {

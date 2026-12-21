@@ -86,12 +86,6 @@
               <webserverssl>false</webserverssl>
             </services>
             <showexitbutton>false</showexitbutton>
-            <powermanagement>
-              <displaysoff>25</displaysoff>
-              <shutdowntime>35</shutdowntime>
-              <shutdownstate>3</shutdownstate>
-              <wakeonaccess>true</wakeonaccess>
-            </powermanagement>
             <general>
               <addonupdates>1</addonupdates>
               <addonnotifications>true</addonnotifications>
