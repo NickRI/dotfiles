@@ -98,14 +98,14 @@
           platform = "zimablade-7700";
         };
 
-        tv-box-intel = mkHost {
-          host = ./tv-box;
+        box-intel = mkHost {
+          host = ./box;
           context = baseContext;
           platform = "framework-13-intel-13-gen";
         };
 
-        tv-box-zimablade = mkHost {
-          host = ./tv-box;
+        box-zimablade = mkHost {
+          host = ./box;
           context = baseContext;
           platform = "zimablade-7700";
         };

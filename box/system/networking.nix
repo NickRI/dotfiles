@@ -2,7 +2,7 @@
 
 {
   config = {
-    networking.hostName = "tv-box"; # Define your hostname.
+    networking.hostName = "box"; # Define your hostname.
     # networking.wireless.enable = true;  # Enables wireless support via wpa_supplicant.
 
     sops = {
