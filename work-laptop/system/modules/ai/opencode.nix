@@ -115,6 +115,22 @@ let
             }
           ];
         };
+        "Bonsai-2-9B" = {
+          modelID = "ternary-bonsai-2-9b-pq2-0-mtp-q8-0";
+          name = "Bonsai 2 9B PQ2_0 MTP ${metadata.bonsai.parameters}";
+          capabilities = {
+            # The jinja template renders tool calls. Thinking stays off: the
+            # model is served without a thinking mode, so no reasoning
+            # effort variants here.
+            tools = true;
+            input = [ "text" ];
+            output = [ "text" ];
+          };
+          limit = {
+            context = metadata.bonsai.context;
+            output = metadata.bonsai.output;
+          };
+        };
       };
     };
   };
