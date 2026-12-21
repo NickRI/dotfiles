@@ -78,6 +78,7 @@ in
           q38 = "qwen3.8-flash-next-iq2_xs";
           q36 = "qwen3.6-35b-a3b-ud-q2-k-xl-mtp";
           q4 = "qwen4-35b-a3b-ud-q4-k-xl";
+          q4up = "qwen4-35b-a3b-ud-q4-k-xl-upstream";
         };
         sets.qwen = "q38 | (q36 & q4)";
       };
@@ -111,6 +112,19 @@ in
           description = "${metadata.qwen4.parameters} total, ~${metadata.qwen4.active_parameters} active, UD-Q4_K_XL + CodeMTP/d2t decode stack, ${
             toString (metadata.qwen4.context / 1024)
           }K context, q8_0 KV, vision (mmproj), patched Vulkan build";
+          metadata = metadata.qwen4;
+        };
+        # Qwen4 UD-Q4_K_XL on the plain upstream Vulkan build (latest tag).
+        # No CodeMTP/d2t shards: upstream --shard only adds tensors (the fork's
+        # patch replaces blk.40), so this uses the native MTP head from the main
+        # GGUF. Kept as an A/B variant against the patched fork above; same
+        # context, KV type, vision and decode knobs.
+        "qwen4-35b-a3b-ud-q4-k-xl-upstream" = ctx.llamaSwapBase // {
+          cmd = "${pkgs.bash}/bin/sh -c 'exec ${ctx.llamaVulkanLatest}/bin/llama-server -m ${ctx.modelsDir}/qwen4/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf --mmproj ${ctx.modelsDir}/qwen4/mmproj-BF16.gguf --image-min-tokens 1024 --host 127.0.0.1 --port \${PORT} -c ${toString metadata.qwen4.context} --parallel 1 --lazy-mode on -ot per_layer_token_embd=CPU --cache-type-k q8_0 --cache-type-v q8_0 -ngl all --load-mode mmap -fa on --jinja --offline --fit off --batch-size 2048 --ubatch-size 2048 --spec-type draft-mtp --spec-draft-n-max 2'";
+          name = "Qwen4-35B-A3B UD-Q4_K_XL (upstream)";
+          description = "${metadata.qwen4.parameters} total, ~${metadata.qwen4.active_parameters} active, UD-Q4_K_XL, native MTP (draft 2), ${
+            toString (metadata.qwen4.context / 1024)
+          }K context, q8_0 KV, vision (mmproj), upstream Vulkan";
           metadata = metadata.qwen4;
         };
       };
