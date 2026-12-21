@@ -186,6 +186,23 @@ in
   # accidentally delete configuration.nix.
   # system.copySystemConfiguration = true;
 
+  # The box is always on AC and acts as a TV box / model server: use the
+  # high-performance CPU profile and EPP instead of the laptop defaults.
+  services.tlp = {
+    enable = true;
+    settings = {
+      CPU_SCALING_GOVERNOR_ON_AC = "performance";
+      CPU_ENERGY_PERF_POLICY_ON_AC = "performance";
+      CPU_BOOST_ON_AC = 1;
+      PLATFORM_PROFILE_ON_AC = "performance";
+
+      CPU_SCALING_GOVERNOR_ON_BAT = "performance";
+      CPU_ENERGY_PERF_POLICY_ON_BAT = "performance";
+      CPU_BOOST_ON_BAT = 1;
+      PLATFORM_PROFILE_ON_BAT = "performance";
+    };
+  };
+
   # This value determines the NixOS release from which the default
   # settings for stateful data, like file locations and database versions
   # on your system were taken. It's perfectly fine and recommended to leave
