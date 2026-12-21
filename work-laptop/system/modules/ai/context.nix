@@ -74,7 +74,11 @@ let
 
   # Engines. qwen3.6 uses the upstream Vulkan binary; qwen4 uses the patched
   # RDNA3 (880M/890M) build with its opt-in env knobs.
-  llamaVulkan = import ./engines/llama-cpp-upstream.nix { inherit pkgs; };
+  llamaVulkan = import ./engines/llama-cpp-upstream.nix {
+    inherit pkgs;
+    version = "b12994";
+    hash = "sha256-FHsOpCg711obzioJ+6DYZoUndlgSQmvv3wrKgO/MQsI=";
+  };
   qwen4Vulkan880m = import ./engines/llama-qwen4-880m/engine.nix { inherit pkgs; };
   qwen4EngineEnv = import ./engines/llama-qwen4-880m/env.nix;
 

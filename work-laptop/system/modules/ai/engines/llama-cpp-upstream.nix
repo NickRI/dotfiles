@@ -1,19 +1,24 @@
-# Upstream llama.cpp Vulkan binary (b12994), used by the Qwen3.6 model.
+# Upstream llama.cpp Vulkan binary, pinned per caller.
 #
 # Temporary: nixpkgs ships an older llama.cpp; keep the upstream published
-# Vulkan binary until nixpkgs catches up. Qwen4 uses the patched 880M/890M
-# build in engines/llama-qwen4-880m instead.
-# TODO: once a nixpkgs llama.cpp supports Qwen4 + its MTP head, replace both
-# this file and the patched engine with pkgs.llama-cpp-vulkan.
-{ pkgs }:
+# Vulkan binary until nixpkgs catches up. Qwen3.6 uses b12994; Qwen4 has two
+# variants: the plain upstream build (latest tag) and the patched 880M/890M
+# build in engines/llama-qwen4-880m.
+# TODO: once a nixpkgs llama.cpp supports Qwen4 + its MTP head, replace these
+# with pkgs.llama-cpp-vulkan.
+{
+  pkgs,
+  version,
+  hash,
+}:
 pkgs.stdenv.mkDerivation {
   pname = "llama-cpp";
-  version = "1.1.1-b12994";
+  version = "1.1.1-${version}";
   src = pkgs.fetchurl {
-    url = "https://github.com/ggml-org/llama.cpp/releases/download/b12994/llama-b12994-bin-ubuntu-vulkan-x64.tar.gz";
-    hash = "sha256-FHsOpCg711obzioJ+6DYZoUndlgSQmvv3wrKgO/MQsI=";
+    url = "https://github.com/ggml-org/llama.cpp/releases/download/${version}/llama-${version}-bin-ubuntu-vulkan-x64.tar.gz";
+    inherit hash;
   };
-  sourceRoot = "llama-b12994";
+  sourceRoot = "llama-${version}";
   nativeBuildInputs = [
     pkgs.autoPatchelfHook
     pkgs.makeWrapper
