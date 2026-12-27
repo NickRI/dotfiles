@@ -8,10 +8,12 @@ let
   kavita-listen-port = 8283;
   immich-listen-port = 2283;
   zimi-listen-port = 8899;
+  tack-listen-port = 3100;
 in
 {
   imports = [
     ../../../shared/tools/zimi.nix
+    ../../../shared/tools/tack.nix
   ];
 
   hosts.entries = {
@@ -30,26 +32,40 @@ in
       domain = "zimi.nas.firefly.red";
       local-port = zimi-listen-port;
     };
+    tack = lib.mkIf (config.services.tack.enable) {
+      domain = "tack.nas.firefly.red";
+      local-port = tack-listen-port;
+    };
   };
 
-  homepage.services.Services = {
-    Kavita = lib.mkIf (config.services.kavita.enable) rec {
-      description = "Kavita is a fast, feature rich, cross platform reading server.";
-      icon = "https://cdn.jsdelivr.net/gh/selfhst/icons/svg/kavita.svg";
-      href = "https://kavita.nas.firefly.red/";
-      siteMonitor = href;
+  homepage.services = {
+    Services = {
+      Kavita = lib.mkIf (config.services.kavita.enable) rec {
+        description = "Kavita is a fast, feature rich, cross platform reading server.";
+        icon = "https://cdn.jsdelivr.net/gh/selfhst/icons/svg/kavita.svg";
+        href = "https://kavita.nas.firefly.red/";
+        siteMonitor = href;
+      };
+      Immich = lib.mkIf (config.services.immich.enable) rec {
+        description = "Self-hosted photo and video management solution";
+        icon = "https://cdn.jsdelivr.net/gh/selfhst/icons/svg/immich.svg";
+        href = "https://immich.nas.firefly.red/";
+        siteMonitor = href;
+      };
+      Zimi = lib.mkIf (config.services.zimi.enable) rec {
+        description = "Offline internet for ZIM files — searchable library with auto-updates";
+        icon = "https://cdn.jsdelivr.net/gh/selfhst/icons/svg/kiwix.svg";
+        href = "https://zimi.nas.firefly.red/";
+        siteMonitor = href;
+      };
     };
-    Immich = lib.mkIf (config.services.immich.enable) rec {
-      description = "Self-hosted photo and video management solution";
-      icon = "https://cdn.jsdelivr.net/gh/selfhst/icons/svg/immich.svg";
-      href = "https://immich.nas.firefly.red/";
-      siteMonitor = href;
-    };
-    Zimi = lib.mkIf (config.services.zimi.enable) rec {
-      description = "Offline internet for ZIM files — searchable library with auto-updates";
-      icon = "https://cdn.jsdelivr.net/gh/selfhst/icons/svg/kiwix.svg";
-      href = "https://zimi.nas.firefly.red/";
-      siteMonitor = href;
+    Development = {
+      Tack = lib.mkIf (config.services.tack.enable) rec {
+        description = "Self-hosted kanban board for people and agents (MCP).";
+        icon = "https://cdn.jsdelivr.net/gh/selfhst/icons@main/svg/trello.svg";
+        href = "https://tack.nas.firefly.red/";
+        siteMonitor = "https://tack.nas.firefly.red/api/health";
+      };
     };
   };
 

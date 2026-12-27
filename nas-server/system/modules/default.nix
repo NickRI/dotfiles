@@ -42,6 +42,7 @@
     kavita.enable = true;
     immich.enable = true;
     zimi.enable = true;
+    tack.enable = true;
     tailscale.enable = true;
     vaultwarden.enable = true;
     mantica.enable = true;
