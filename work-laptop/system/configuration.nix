@@ -45,7 +45,7 @@
     powerOnBoot = true;
     settings = {
       General = {
-        ControllerMode = "bredr";
+        ControllerMode = "dual";
         Experimental = true;
         Enable = "Source,Sink,Media,Socket";
       };
@@ -139,7 +139,7 @@
     settings = {
       substituters = lib.mkForce [
         "https://cache.nixos.org?priority=30"
-        "https://ncps.nas.firefly.red?priority=50"
+        "https://ncps.nas.firefly.red?priority=10"
       ];
       trusted-public-keys = [
         "nas-server:CHFTyOLXZW0CjAs+4DnXPG3xYne4xhNCIxPRPZ8geG4="

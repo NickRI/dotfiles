@@ -55,6 +55,17 @@
       ];
     };
 
+    # Logitech Pebble Keys 2 K380s sends Super+Shift+S from its
+    # Screen Capture key (Fn+F9), not Print. Include the Cyrillic
+    # keysym so it also works in the Russian layout.
+    "org/gnome/shell/keybindings" = {
+      show-screenshot-ui = [
+        "<Print>"
+        "<Super><Shift>s"
+        "<Super><Shift>Cyrillic_yeru"
+      ];
+    };
+
     "org/gnome/desktop/peripherals/mouse" = {
       natural-scroll = true;
     };
