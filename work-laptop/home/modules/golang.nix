@@ -21,9 +21,6 @@ in
     };
 
     home.packages = with upkgs; [
-      pkgs.jetbrains.goland
-      pkgs.jetbrains.datagrip
-
       cfssl
       scc
       glow
