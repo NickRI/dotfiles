@@ -170,6 +170,7 @@ let
           inherit (server) url;
         }
         // lib.optionalAttrs ((server.headers or { }) != { }) { inherit (server) headers; }
+        // lib.optionalAttrs ((server.oauth or null) != null) { inherit (server) oauth; }
       else
         {
           command = [ server.command ] ++ (server.args or [ ]);
