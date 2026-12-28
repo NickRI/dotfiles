@@ -92,6 +92,9 @@ in
     wants = [ "postgresql.service" ];
   };
 
+  # Migrations on slow /storage can exceed systemd's default 90s start timeout.
+  systemd.services.ncps.serviceConfig.TimeoutStartSec = "15min";
+
   systemd.services.docker-registry.environment = {
     OTEL_TRACES_EXPORTER = "none";
   };
