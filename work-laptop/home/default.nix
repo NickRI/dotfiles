@@ -49,7 +49,7 @@ in
 
     vlc
     transmission_4
-    mission-center
+    pkgs.mission-center
 
     dejavu_fonts
     powerline-fonts
