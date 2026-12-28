@@ -13,11 +13,6 @@
   programs.mcp = {
     enable = true;
     servers = {
-      nixos = {
-        command = lib.getExe pkgs.unstable.mcp-nixos;
-        enabled = true;
-      };
-
       github = {
         command = lib.getExe pkgs.unstable.github-mcp-server;
         env = lib.optionalAttrs (config.sops.secrets ? "mcp/github-token") {
@@ -37,11 +32,6 @@
         env = lib.optionalAttrs (config.sops.secrets ? "mcp/gitea-token") {
           GITEA_ACCESS_TOKEN.file = config.sops.secrets."mcp/gitea-token".path;
         };
-        enabled = true;
-      };
-
-      git = {
-        command = lib.getExe pkgs.unstable.mcp-server-git;
         enabled = true;
       };
 
