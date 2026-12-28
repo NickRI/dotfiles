@@ -31,6 +31,9 @@
     efi.canTouchEfiVariables = true;
   };
 
+  # mdmonitor exits immediately unless mdadm.conf has MAILADDR or PROGRAM.
+  boot.swraid.mdadmConf = "MAILADDR root";
+
   # Set your time zone.
   time.timeZone = "Europe/Madrid";
 
