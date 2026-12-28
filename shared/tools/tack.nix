@@ -10,39 +10,31 @@ let
   # Tack source — fetchzip with explicit hash
   src = pkgs.fetchzip {
     url = "https://github.com/gig3m/tack/archive/08573f39a8a7e1ebe7fc911da220991cee271276.tar.gz";
-    hash = "sha256-DQKUsbBmTXJFSIao7d4HtZDu5BfzTUb9Z+K6VMni4VI=";
+    hash = "sha256-CP6rsnNmZwFhc5cTZWlbUy9dsiozcHQc6xyNZJWNSEE=";
   };
 
-  # Build step: npm install + vite build
-  build = pkgs.stdenv.mkDerivation {
-    name = "tack";
+  # Build step: npm install + vite build. Dependencies come from the lockfile
+  # via importNpmLock because the build sandbox has no network access.
+  build = pkgs.buildNpmPackage {
+    pname = "tack";
+    version = "0.2.0";
+    inherit src;
+    nodejs = pkgs.nodejs_24;
 
-    src = src;
-
-    nativeBuildInputs = [
-      pkgs.nodejs_24
-    ];
+    npmDeps = pkgs.importNpmLock { npmRoot = src; };
+    npmConfigHook = pkgs.importNpmLock.npmConfigHook;
 
     installPhase = ''
       runHook preInstall
 
-      # Build web UI
-      npm ci --no-audit --no-fund
-      npx vite build --outDir dist
-
-      # Production layout
+      # Production layout (the web UI is built by buildNpmPackage's buildPhase)
+      npm prune --omit=dev --no-save
       mkdir -p $out
-      cp -r server $out/
-      cp package.json package-lock.json tsconfig.json vite.config.ts $out/
-      cp -r dist $out/
-      rm -rf node_modules
-      npm ci --omit=dev --no-audit --no-fund
-      mv node_modules $out/
+      cp -r server package.json package-lock.json tsconfig.json vite.config.ts dist $out/
+      cp -r node_modules $out/
 
       runHook postInstall
     '';
-
-    doInstallCheck = false;
   };
 
 in
