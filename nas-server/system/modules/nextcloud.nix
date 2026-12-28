@@ -28,9 +28,9 @@ in
     # `config.security.acme.defaults` now carries the removed
     # `dnsPropagationCheck` option, which cert submodules reject. Drop it;
     # both replacement options default to true, matching the old behaviour.
-    ${nextcloud-domain} =
-      lib.mkIf (config.services.nextcloud.enable)
-        (builtins.removeAttrs config.security.acme.defaults [ "dnsPropagationCheck" ]);
+    ${nextcloud-domain} = lib.mkIf (config.services.nextcloud.enable) (
+      builtins.removeAttrs config.security.acme.defaults [ "dnsPropagationCheck" ]
+    );
   };
 
   sops = lib.mkIf (config.services.nextcloud.enable) {
@@ -72,7 +72,7 @@ in
 
   services = {
     nextcloud = {
-      package = pkgs.nextcloud34;
+      package = pkgs.nextcloud35;
 
       datadir = "/storage/${nextcloud-dir}";
 
@@ -148,8 +148,8 @@ in
           previewgenerator
           ;
         twofactor_totp = pkgs.fetchNextcloudApp {
-          url = "https://github.com/nextcloud/twofactor_totp/archive/refs/tags/v30.0.4.tar.gz";
-          hash = "sha256-WydCFsIUlHSSTkrwRZ6z33dl952nDauv16Va2wdisMs=";
+          url = "https://github.com/nextcloud/twofactor_totp/archive/refs/tags/v35.0.4.tar.gz";
+          hash = "sha256-hEumsDwnD+kI7I8FLRew9nWIkI2aspq/CHAQjbBq4Ec=";
           license = "agpl3Only";
         };
       };
