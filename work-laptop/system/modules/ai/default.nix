@@ -5,7 +5,6 @@
     ./llama-swap.nix
     ./strata.nix
     ./opencode.nix
-    ./opencode-web.nix
     ./ollama.nix
   ];
 }

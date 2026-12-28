@@ -5,6 +5,77 @@ let
   ctx = import ./context.nix { inherit pkgs lib; };
   metadata = ctx.metadata;
 
+  # Nixpkgs builds OpenCode with --skip-web-ui, so build the browser bundle
+  # from the same pinned source the CLI package uses. Development mode skips
+  # split chunks and Brotli files, while the patch still runs the Binaryen -Oz
+  # pass and strips function names so the served bundle stays small.
+  opencodeWeb = pkgs.unstable.stdenv.mkDerivation {
+    pname = "opencode-web-ui";
+    version = pkgs.unstable.opencode.version;
+    src = pkgs.unstable.opencode.src + "/packages/desktop";
+
+    nativeBuildInputs = with pkgs.unstable; [
+      rustc
+      cargo
+      nodejs
+      powershell
+      git
+      cacert
+      pkg-config
+      lld
+      curl
+      xz
+      binaryen
+      bun
+      wasm-bindgen-cli_0_2_129
+      zig_0_17
+    ];
+
+    dontConfigure = true;
+    dontFixup = true;
+
+    postPatch = ''
+      patchShebangs apps/desktop/scripts scripts
+      substituteInPlace scripts/web.ps1 \
+        --replace-fail 'if (-not $Dev -and -not $fastRelease) {' 'if ($true) {' \
+        --replace-fail "if (\$Dev -or \$Names) { \$warm += '--keep-names' }" "if (\$Names) { \$warm += '--keep-names' }"
+    '';
+
+    env = {
+      OPENCODE_VERSION = pkgs.unstable.opencode.version;
+      OPENCODE_CHANNEL = "latest";
+      OPENCODE_RUNE_VERSION = pkgs.unstable.opencode.version;
+      OPENCODE_RUNE_BUILD_CHANNEL = "stable";
+      CARGO_BUILD_JOBS = "8";
+      CARGO_PROFILE_DEV_DEBUG = "0";
+      SSL_CERT_FILE = "${pkgs.unstable.cacert}/etc/ssl/certs/ca-bundle.crt";
+      GIT_SSL_CAINFO = "${pkgs.unstable.cacert}/etc/ssl/certs/ca-bundle.crt";
+      WASM_OPT = "${pkgs.unstable.binaryen}/bin/wasm-opt";
+      ZIG = "${pkgs.unstable.zig_0_17}/bin/zig";
+    };
+
+    buildPhase = ''
+      runHook preBuild
+      export HOME="$TMPDIR"
+      export CARGO_HOME="$TMPDIR/cargo"
+      export GHOSTTY_VT_CACHE_DIR="$TMPDIR/ghostty-vt-cache"
+      mkdir -p "$HOME" "$CARGO_HOME" "$GHOSTTY_VT_CACHE_DIR"
+      pwsh -NoProfile -File scripts/web.ps1 -Dev -NoServe -Out "$TMPDIR/web"
+      runHook postBuild
+    '';
+
+    installPhase = ''
+      runHook preInstall
+      mkdir -p "$out"
+      cp -a "$TMPDIR/web/." "$out/"
+      runHook postInstall
+    '';
+
+    outputHashMode = "recursive";
+    outputHashAlgo = "sha256";
+    outputHash = "sha256-jnitSFKjME2060nA69X2B5Lek6j42ImAGfqDMu+jsVY=";
+  };
+
   # Native OpenCode V2 provider config. Only local models are configured:
   # OpenCode discovers the Ollama models on its own.
   providers = {
@@ -266,6 +337,11 @@ in
 
       # sops-nix renders the file during activation; do not race it on boot.
       systemd.user.services.opencode-web.Unit.After = [ "sops-nix.service" ];
+
+      # Serve the web UI built from the pinned OpenCode source.
+      systemd.user.services.opencode-web.Service.Environment = [
+        "OPENCODE_WEB_DIR=${opencodeWeb}"
+      ];
 
       # OpenCode V2 reads terminal settings from a single global cli.json
       # instead of tui.json, and Home Manager has no option for it.
