@@ -220,10 +220,10 @@
     "sops-secrets": {
       "flake": false,
       "locked": {
-        "lastModified": 1792660083,
-        "narHash": "sha256-u4/IzptgIW2VrIK3F5aQZLhOrBsxqqK08EtMxTs+i8A=",
+        "lastModified": 1798424007,
+        "narHash": "sha256-0OEmh2swFBj5pLdLj18hOy3KaY13Eq2I+d1ZhJyfEHU=",
         "ref": "main",
-        "rev": "ef54f4b7a21a6cb82efaf175b769e437c3d2d7c0",
+        "rev": "3f1ed687dee74234f31b7d3aa96fd0e61d90441f",
         "shallow": true,
         "type": "git",
         "url": "ssh://git@github.com/NickRI/nix-secrets.git"
