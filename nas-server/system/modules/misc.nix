@@ -60,7 +60,7 @@ in
       };
     };
     Development = {
-      Tack = lib.mkIf (config.services.tack.enable) rec {
+      Tack = lib.mkIf (config.services.tack.enable) {
         description = "Self-hosted kanban board for people and agents (MCP).";
         icon = "https://cdn.jsdelivr.net/gh/selfhst/icons@main/svg/trello.svg";
         href = "https://tack.nas.firefly.red/";
