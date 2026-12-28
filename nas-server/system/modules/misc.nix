@@ -8,7 +8,7 @@ let
   kavita-listen-port = 8283;
   immich-listen-port = 2283;
   zimi-listen-port = 8899;
-  tack-listen-port = 3100;
+  tack-listen-port = 3101;
 in
 {
   imports = [

@@ -45,7 +45,7 @@ in
 
       port = lib.mkOption {
         type = lib.types.port;
-        default = 3100;
+        default = 3101;
         description = "Tack listen port.";
       };
 
