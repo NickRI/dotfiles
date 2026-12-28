@@ -10,6 +10,8 @@
   # directory has to exist before the first write.
   home.file.".local/share/mcp-memory/.keep".text = "";
 
+  sops.secrets."mcp/tack-token" = { };
+
   programs.mcp = {
     enable = true;
     servers = {
@@ -52,6 +54,16 @@
         // lib.optionalAttrs (config.sops.secrets ? "mcp/grafana-token") {
           GRAFANA_SERVICE_ACCOUNT_TOKEN.file = config.sops.secrets."mcp/grafana-token".path;
         };
+        enabled = true;
+      };
+
+      # Tack kanban board over Streamable HTTP. The bearer token is a sops
+      # secret; OpenCode resolves the {file:...} placeholder at load time.
+      tack = lib.mkIf (config.sops.secrets ? "mcp/tack-token") {
+        url = "https://tack.nas.firefly.red/mcp";
+        headers.Authorization = "Bearer {file:${config.sops.secrets."mcp/tack-token".path}}";
+        # Tack authenticates with a bearer token, not OAuth.
+        oauth = false;
         enabled = true;
       };
     };
